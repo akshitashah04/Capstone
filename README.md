@@ -12,6 +12,8 @@ Hosted private review copy: https://nyu-library-next-capstone.sound-park-7168.ch
 
 [Violet Library](https://akshitashah04.github.io/Capstone/libraries/) is a separate book discovery demo with multilingual semantic search and a book-language filter. See [its source and setup instructions](violet-library/README.md).
 
+The [Google Books integration branch](violet-library/Documentation/Google-Books/README.md) adds a separate live search method and comparison of the team's ranking with Google's original order. It requires a remote Google Books API key before release.
+
 ## What works
 
 - Natural-language thematic search using **latent semantic analysis (LSA)**, a real corpus-trained NLP model with 96-dimensional embeddings.
