@@ -17,7 +17,19 @@ export function analyzeQuery(query){
  return {normalized,topic,evidence,ambiguous911:/\b911\b/.test(query)};
 }
 export function googleQuery(query,filters={}){const parts=[];const isbn=String(filters.isbn||'').replace(/[\s-]/g,'');if(isbn){if(!/^(\d{10}|\d{13}|\d{9}X)$/i.test(isbn))throw Error('Enter a 10- or 13-character ISBN.');parts.push(`isbn:${isbn}`);}else{const q=analyzeQuery(query).normalized;if(q)parts.push(q.slice(0,350));if(filters.title)parts.push(`intitle:"${quoted(filters.title)}"`);if(filters.author)parts.push(`inauthor:"${quoted(filters.author)}"`);if(filters.subject)parts.push(`subject:"${quoted(filters.subject)}"`);}return parts.join(' ');}
-export function buildGoogleUrl(query,filters={},startIndex=0){const q=googleQuery(query,filters);if(!q)throw Error('Enter a topic, title, author, or ISBN.');const u=new URL(GOOGLE_ENDPOINT);u.searchParams.set('q',q);u.searchParams.set('printType','books');u.searchParams.set('maxResults','40');u.searchParams.set('startIndex',String(startIndex));u.searchParams.set('orderBy',filters.order==='newest'?'newest':'relevance');if(filters.language&&filters.language!=='any')u.searchParams.set('langRestrict',filters.language);if(filters.access==='full')u.searchParams.set('filter','full');return u;}
+export function buildGoogleUrl(query, filters = {}, startIndex = 0) {
+  const q = filters.access === 'free-ebooks' ? query.trim() : googleQuery(query, filters);
+  if (!q) throw Error('Enter a topic, title, author, or ISBN.');
+  const url = new URL(GOOGLE_ENDPOINT);
+  url.searchParams.set('q', q);
+  url.searchParams.set('printType', 'books');
+  url.searchParams.set('maxResults', '40');
+  url.searchParams.set('startIndex', String(startIndex));
+  url.searchParams.set('orderBy', filters.order === 'newest' ? 'newest' : 'relevance');
+  if (filters.language && filters.language !== 'any') url.searchParams.set('langRestrict', filters.language);
+  if (filters.access === 'full' || filters.access === 'free-ebooks') url.searchParams.set('filter', filters.access);
+  return url;
+}
 export function project(text,index){const lookup=new Map(index.terms.map((t,i)=>[t,i])),tf={};const tokens=tokenize(text);for(const t of tokens)if(lookup.has(t))tf[t]=(tf[t]||0)+1;const v=Array(index.dimensions).fill(0);for(const[t,n]of Object.entries(tf)){const i=lookup.get(t),w=(1+Math.log(n))*index.idf[i];for(let k=0;k<v.length;k++)v[k]+=w*index.projection[i][k];}return {vector:normalize(v),coverage:tokens.length?tokens.filter(t=>lookup.has(t)).length/tokens.length:0};}
 export const textFor=b=>`${b.title}. ${b.subtitle}. ${b.authors}. ${b.subjects.join(', ')}. ${b.description.slice(0,1600)} ${(b.aliases||[]).join(' ')}`;
 export function rankBooks(books,query,filters={},model=null,neural=null){const normalizedQuery=analyzeQuery(query).normalized;const terms=[...new Set(tokenize(normalizedQuery))],qv=model?project(normalizedQuery,model):null;const modelBookLookup=model?new Map(model.bookIds.map((id,i)=>[id,i])):null;const docs=books.map(b=>tokenize(`${b.title} ${b.title} ${textFor(b)}`)),df={};for(const doc of docs)for(const t of new Set(doc))df[t]=(df[t]||0)+1;const avg=docs.reduce((s,d)=>s+d.length,0)/Math.max(1,docs.length),qTitle=sameTitle(normalizedQuery),queryIsbn=normalizedQuery.replace(/[\s-]/g,'');

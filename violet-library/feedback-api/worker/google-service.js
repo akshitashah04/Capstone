@@ -54,6 +54,17 @@ export function googleUrl(query, language = '', key = '') {
   return url;
 }
 
+function proxyUrl(endpoint, query, language) {
+  const url = new URL(endpoint);
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+    throw new Error('invalid_google_books_proxy');
+  }
+  url.searchParams.set('q', query.trim());
+  url.searchParams.set('access', 'free-ebooks');
+  if (language) url.searchParams.set('language', language.toLowerCase());
+  return url;
+}
+
 export async function issueGoogleSearchToken(query, ids, secret, now = Date.now()) {
   const payload = encode({ q: await digest(query.trim()), ids, exp: now + 30 * 60_000 });
   return payload + '.' + await digest(payload, secret);
@@ -74,7 +85,8 @@ export async function verifiedGoogleIds(token, query, secret, now = Date.now()) 
 }
 
 export async function searchGoogleVolumes(request, env, origin, fetcher = fetch) {
-  if (!env.GOOGLE_BOOKS_API_KEY) return json({ code: 'API_KEY_REQUIRED' }, 503, origin);
+  const useProxy = !env.GOOGLE_BOOKS_API_KEY && Boolean(env.GOOGLE_BOOKS_PROXY_URL);
+  if (!env.GOOGLE_BOOKS_API_KEY && !useProxy) return json({ code: 'API_KEY_REQUIRED' }, 503, origin);
   if (!env.RATE_PEPPER || !env.DB) return json({ code: 'SEARCH_UNAVAILABLE' }, 503, origin);
   const url = new URL(request.url);
   const query = url.searchParams.get('q') ?? '';
@@ -82,6 +94,10 @@ export async function searchGoogleVolumes(request, env, origin, fetcher = fetch)
   let target;
   try { target = googleUrl(query, language, env.GOOGLE_BOOKS_API_KEY); }
   catch { return json({ code: 'INVALID_QUERY' }, 400, origin); }
+  if (useProxy) {
+    try { target = proxyUrl(env.GOOGLE_BOOKS_PROXY_URL, query, language); }
+    catch { return json({ code: 'SEARCH_UNAVAILABLE' }, 503, origin); }
+  }
   const ip = request.headers.get('CF-Connecting-IP');
   if (!ip) return json({ code: 'SEARCH_UNAVAILABLE' }, 503, origin);
   const day = new Date().toISOString().slice(0, 10);
@@ -91,9 +107,14 @@ export async function searchGoogleVolumes(request, env, origin, fetcher = fetch)
     .bind(key, Date.now()).run();
   if (result.meta?.changes !== 1) return json({ code: 'SEARCH_LIMIT' }, 429, origin);
   try {
-    const response = await fetcher(target, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
-    if (!response.ok) return json({ code: response.status === 429 ? 'SEARCH_LIMIT' : 'PROVIDER_UNAVAILABLE' },
-      response.status === 429 ? 429 : 503, origin);
+    const response = await fetcher(target, {
+      headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(useProxy ? 15000 : 12000),
+    });
+    if (!response.ok) {
+      const proxyError = useProxy && response.status === 503 ? await response.json().catch(() => null) : null;
+      const limited = response.status === 429 || proxyError?.code === 'QUOTA';
+      return json({ code: limited ? 'SEARCH_LIMIT' : 'PROVIDER_UNAVAILABLE' }, limited ? 429 : 503, origin);
+    }
     const data = await response.json();
     const items = Array.isArray(data.items) ? data.items.slice(0, 40) : [];
     const ids = items.flatMap(item =>

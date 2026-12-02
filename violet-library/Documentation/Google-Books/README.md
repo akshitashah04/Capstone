@@ -38,10 +38,10 @@ For the Site owner and release engineer, use the [step-by-step handoff](HANDOFF.
 
 ## Remote setup and release order
 
-The Google Books API requires a project identifier. Books API and a restricted key have been prepared in `nyu-library-books-prototype`. The owner of the existing Capstone feedback service must store that key as `GOOGLE_BOOKS_API_KEY` in its remote secret configuration and check the project's quota and billing conditions before public use. Do not add the key to GitHub, a Vite variable, a browser URL, or chat. The service does not echo the key or Google error text to visitors.
+Violet Library can reuse the existing NYU Library Next Google Books connection by setting `GOOGLE_BOOKS_PROXY_URL` on the feedback Site to `https://nyu-library-next-capstone.sound-park-7168.chatgpt.site/api/books`. The proposal Site's `GOOGLE_BOOKS_API_KEY` remains a runtime secret there. The proposal proxy must support `access=free-ebooks`. For a standalone feedback deployment, configure a Books API–restricted `GOOGLE_BOOKS_API_KEY` directly in its remote secret configuration. Review the chosen Google Cloud project's quota and billing conditions before public use. The service omits provider error bodies and credentials from visitor responses.
 
 1. Run `Verify Google Books branch` in GitHub Actions; it tests and builds on a temporary runner.
-2. Deploy the updated feedback service code using the existing feedback release procedure. Add the key as a remote secret and verify the Google endpoint returns a signed response.
+2. Deploy the proposal worker first when using the shared connection. Run the branch workflow with `live=proposal` to verify it. Deploy the feedback worker using its existing Site and database. Run `live=feedback` and confirm it returns a signed result and accepts a synthetic rating.
 3. Merge the branch only when the service is ready. The Capstone Pages workflow then builds the new selector and site.
 4. Test a natural question, language filter, both orders, 10-plus-5 paging, book links, and feedback on the public `/Capstone/libraries/` route.
 

@@ -2,6 +2,20 @@ import {createEngine} from '../src/corpus-search.js';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {normalizeGoogle,normalizeOpenSquare,deduplicate,buildGoogleUrl,rankBooks,analyzeQuery} from '../src/discovery.js';import {assistantIntent,roomPlan} from '../src/services.js';import {api} from '../server/api.mjs';
 const {books}=JSON.parse(readFileSync(new URL('../public/books.json',import.meta.url))),model=JSON.parse(readFileSync(new URL('../public/semantic-index.json',import.meta.url))),catalog=books.map(normalizeOpenSquare);
 const request=q=>new Request('https://example.test/api/books?'+q);
+test('Violet Library proxy requests preserve the query and ask Google for free eBooks', async () => {
+  const query = 'AI for business '.repeat(26).trim();
+  const params = new URLSearchParams({ q: query, access: 'free-ebooks', language: 'en' });
+  const response = await api(request(params), { GOOGLE_BOOKS_API_KEY: 'test-key' }, async url => {
+    assert.equal(url.searchParams.get('q'), query);
+    assert.equal(url.searchParams.get('filter'), 'free-ebooks');
+    assert.equal(url.searchParams.get('langRestrict'), 'en');
+    assert.equal(url.searchParams.get('maxResults'), '40');
+    assert.equal(url.searchParams.get('key'), 'test-key');
+    return Response.json({ items: [] });
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await api(request(new URLSearchParams({ q: query })))).status, 400);
+});
 test('Google metadata normalizes real access metadata and strips source HTML',()=>{const b=normalizeGoogle({id:'test',volumeInfo:{title:'<b>A Book</b>',authors:['An Author'],publishedDate:'2024-01-01',industryIdentifiers:[{type:'ISBN_13',identifier:'9781234567890'}],imageLinks:{thumbnail:'http://books.google.com/cover.jpg'}},accessInfo:{viewability:'PARTIAL'}});assert.equal(b.title,'A Book');assert.equal(b.year,2024);assert.equal(b.fullView,false);assert.equal(b.cover,'https://books.google.com/cover.jpg');assert.match(b.holdings,/not checked/);});
 test('Google search encodes field operators, language, pagination, and full-view constraints',()=>{const u=buildGoogleUrl('cities',{author:'Jane Doe',language:'es',access:'full'},40);assert.match(u.searchParams.get('q'),/inauthor:"Jane Doe"/);assert.equal(u.searchParams.get('langRestrict'),'es');assert.equal(u.searchParams.get('filter'),'full');assert.equal(u.searchParams.get('startIndex'),'40');assert.throws(()=>buildGoogleUrl('',{isbn:'nope'}));});
 test('normalizes AI terminology and asks to clarify 911',()=>{assert.equal(analyzeQuery('Give me books on risk of AI').normalized,'risk of artificial intelligence');assert.ok(analyzeQuery('the impact of 911').ambiguous911);});
