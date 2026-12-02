@@ -1,5 +1,6 @@
 import { CATALOG_BOOK_IDS } from './known-books.js';
 import { validateSubmission, validateCorrection, ValidationError } from './validation.js';
+import { searchGoogleVolumes, verifiedGoogleIds } from './google-service.js';
 
 const ALLOWED_ORIGINS = new Set([
   'https://akshitashah04.github.io',
@@ -60,8 +61,12 @@ async function submit(request, env, origin) {
   if (!ip) return fail(503, 'visitor_context_unavailable', origin);
   const raw = await readJson(request);
   const catalogSha256 = raw?.catalogSha256;
-  const knownBookIds = CATALOG_BOOK_IDS.get(catalogSha256);
-  if (!knownBookIds) throw new ValidationError('Catalog version has changed.');
+  const knownBookIds = raw?.model === 'google-books'
+    ? await verifiedGoogleIds(raw.googleSearchToken, raw.query, env.RATE_PEPPER)
+    : CATALOG_BOOK_IDS.get(catalogSha256);
+  if (!knownBookIds || (raw?.model === 'google-books' && catalogSha256 !== 'google-books-live-v1')) {
+    throw new ValidationError('Catalog version has changed.');
+  }
   const item = validateSubmission(raw, { catalogSha256, knownBookIds });
   const payloadDigest = await hash(JSON.stringify(item));
   const receipt = await hash(`receipt:${item.submissionId}`, env.RATE_PEPPER);
@@ -138,6 +143,12 @@ export default {
       if (!env.DB) return fail(503, 'storage_unavailable');
       try { await cleanExpired(env); return reply({ status: 'ok' }, 200); }
       catch { return fail(503, 'storage_unavailable'); }
+    }
+    if (path === '/v1/google-books') {
+      if (!ALLOWED_ORIGINS.has(origin)) return fail(403, 'origin_not_allowed');
+      if (request.method !== 'GET') return fail(405, 'method_not_allowed', origin);
+      try { return await searchGoogleVolumes(request, env, origin); }
+      catch { return fail(503, 'search_unavailable', origin); }
     }
     if (path !== '/v1/feedback' && !/^\/v1\/feedback\/[0-9a-f-]{36}$/i.test(path)) {
       return fail(404, 'not_found');
