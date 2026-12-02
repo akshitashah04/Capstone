@@ -402,18 +402,24 @@ function renderHits(): void {
       ? 'Our score compares your question with the metadata of books Google returned. It is a relative search signal, not a confidence percentage.'
       : 'Google lists these books in its original order. Its API does not provide a numeric relevance score.'
     : 'The model compares the meaning of your question and each book’s metadata using cosine similarity. Use the displayed score to compare results within the same search.';
-  if (!currentHits.length) {
-    const intent = interpretQuery(activeQuery);
-    const languageNameSuffix = activeLanguage ? ` in ${languageName(activeLanguage)}` : '';
-    const message = intent.usStudentVisa
-      ? `No books in this catalog${languageNameSuffix} directly cover the requested U.S. student visa topic.`
-      : activeSource === 'google'
-        ? `No matching free Google eBooks${languageNameSuffix}. Try another question or book language.`
-        : `No matching books in this catalog${languageNameSuffix}. Try a different search or book language.`;
-    setStatus(activeFullText && !intent.usStudentVisa
-      ? `No direct full-text matches in this catalog${languageNameSuffix}. Clear the full-text filter to include catalog records.`
-      : message);
+  if (currentHits.length) {
+    setStatus('');
+    return;
   }
+  const languageNameSuffix = activeLanguage ? ` in ${languageName(activeLanguage)}` : '';
+  if (activeSource === 'google') {
+    setStatus(originalGoogleHits.length && googleView === 'ours'
+      ? 'No books matched our ranking. Try Google’s order to see the books Google returned.'
+      : `No matching ${activeFullText ? 'direct full-text ' : ''}Google eBooks${languageNameSuffix}. Try another question or book language.`);
+    return;
+  }
+  const intent = interpretQuery(activeQuery);
+  const message = intent.usStudentVisa
+    ? `No books in this catalog${languageNameSuffix} directly cover the requested U.S. student visa topic.`
+    : `No matching books in this catalog${languageNameSuffix}. Try a different search or book language.`;
+  setStatus(activeFullText && !intent.usStudentVisa
+    ? `No direct full-text matches in this catalog${languageNameSuffix}. Clear the full-text filter to include catalog records.`
+    : message);
 }
 
 async function searchGoogle(text: string, model: ModelKey): Promise<void> {
