@@ -39,7 +39,8 @@ function same(a, b) {
 
 export function googleUrl(query, language = '', key = '') {
   const q = query.trim();
-  if (q.length < 3 || q.length > 500 || (language && !/^[a-z]{2}$/i.test(language))) {
+  if ((q.length < 3 && !/\p{Script=Han}{2}/u.test(q)) || q.length > 500 ||
+      (language && !/^[a-z]{2}$/i.test(language))) {
     throw new Error('invalid_search');
   }
   const url = new URL(endpoint);
