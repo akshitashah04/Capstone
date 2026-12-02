@@ -66,7 +66,7 @@ export function normalizeGoogleBooks(items: unknown): GoogleBook[] {
     const reader = httpsUrl(item.accessInfo?.webReaderLink, '');
     const info = httpsUrl(item.volumeInfo?.infoLink, canonical);
     const yearMatch = text(item.volumeInfo?.publishedDate).match(/^\d{4}/);
-    const language = text(item.volumeInfo?.language).toLowerCase();
+    const language = text(item.volumeInfo?.language).toLowerCase().split(/[-_]/)[0];
     books.push({
       id: `google:${id}`,
       providerRank: index + 1,
