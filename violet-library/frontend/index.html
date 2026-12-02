@@ -78,9 +78,10 @@
               </fieldset>
               <div class="search-controls">
                 <div class="control-group">
-                  <label for="model">Search model</label>
+                  <label for="model">Search method</label>
                   <select id="model" name="model">
                     <option value="gte-base">GTE Base (general research)</option>
+                    <option value="google-books">Google Books (live free eBooks)</option>
                     <option value="e5-small">E5 Small (smallest download)</option>
                     <option value="e5-base">E5 Base (larger multilingual model)</option>
                   </select>
@@ -109,6 +110,10 @@
               <a class="edit-filters" href="#search-filters">Edit filters</a>
             </div>
             <div class="results-model" id="results-model"></div>
+            <div id="google-views" class="google-views" role="group" aria-label="Google Books result order" hidden>
+              <button type="button" id="our-order" aria-pressed="true">Our ranking</button>
+              <button type="button" id="google-order" aria-pressed="false">Google's order</button>
+            </div>
             <div id="status" class="status" role="status" aria-live="polite" hidden></div>
             <details id="score-help" class="score-help" hidden>
               <summary>How relevance is calculated</summary>

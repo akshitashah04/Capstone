@@ -222,3 +222,9 @@ h2 { margin: 0; font-size: clamp(23px, 2.7vw, 30px); font-weight: 720; letter-sp
 @media (min-width: 901px) {
   .reading-list-section { position: sticky; top: 86px; max-height: calc(100dvh - 102px); overflow: auto; }
 }
+
+.google-views { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0; }
+.google-views[hidden] { display: none; }
+.google-views button { border: 1px solid #bca5ce; border-radius: 999px; background: #fff; color: #4b2468; padding: .6rem 1rem; font: inherit; font-weight: 700; cursor: pointer; }
+.google-views button[aria-pressed="true"] { background: #57068c; color: #fff; border-color: #57068c; }
+.google-views button:focus-visible { outline: 3px solid #8b5db0; outline-offset: 2px; }

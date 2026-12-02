@@ -31,7 +31,9 @@ async function loadSupplement(
   { id, model, catalog, passages }: EncodeRequest,
 ): Promise<Float32Array> {
   const { revision, dimensions } = MODELS[model];
-  const cache = await self.caches?.open('violet-library-supplement-v1').catch(() => undefined);
+  // Live Google candidates are transient; do not persist their vectors in browser Cache Storage.
+  const cache = catalog.startsWith('google:') ? undefined
+    : await self.caches?.open('violet-library-supplement-v1').catch(() => undefined);
   const cacheUrl = new URL(`./supplement-${model}`, self.location.href);
   const version = `${catalog}:${revision}`;
   const cached = await cache?.match(cacheUrl).catch(() => undefined);

@@ -105,7 +105,7 @@ function keywordScores(query: string, index: SearchIndex, positions: number[]): 
 
 function searchHits(
   ranked: Array<{ position: number; relevance: number; semanticSimilarity: number }>,
-  index: SearchIndex,
+  index: SearchIndex, maxHits = 10,
 ): SearchHit[] {
   ranked.sort((a, b) => b.relevance - a.relevance ||
     b.semanticSimilarity - a.semanticSimilarity || a.position - b.position);
@@ -118,7 +118,7 @@ function searchHits(
     if (seen.has(key)) continue;
     seen.add(key);
     hits.push({ book, rank: hits.length + 1, relevance, semanticSimilarity });
-    if (hits.length === 10) break;
+    if (hits.length === maxHits) break;
   }
   return hits;
 }
@@ -126,6 +126,7 @@ function searchHits(
 export function rankBooks(
   query: string, queryVector: Float32Array, vectors: Float32Array,
   index: SearchIndex, mode: SearchMode, keywordWeight = 1, language?: string, fullTextOnly = false, minYear = 0,
+  maxHits = 10,
 ): SearchHit[] {
   if (!query.trim()) throw new Error('Enter a question to search.');
   const dimensions = queryVector.length;
@@ -151,7 +152,7 @@ export function rankBooks(
     const similarity = denominator ? Math.max(-1, Math.min(1, dotProduct / denominator)) : 0;
     const bonus = strongestKeyword ? bonusLimit * (keywords.get(position) ?? 0) / strongestKeyword : 0;
     return { position, relevance: similarity + bonus, semanticSimilarity: similarity };
-  }), index);
+  }), index, maxHits);
 }
 
 export function rankKeywordBooks(query: string, index: SearchIndex, language?: string): SearchHit[] {

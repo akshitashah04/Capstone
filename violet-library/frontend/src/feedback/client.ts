@@ -6,11 +6,12 @@ export type Reason = 'wrong_topic' | 'too_advanced' | 'too_basic' | 'wrong_langu
 
 export interface FeedbackContext {
   query: string;
-  model: ModelKey | 'keyword-only';
-  mode: SearchMode | 'keyword-only';
+  model: ModelKey | 'keyword-only' | 'google-books';
+  mode: SearchMode | 'keyword-only' | 'google-order' | 'google-reranked';
   language?: string;
   release: string;
   catalogSha256: string;
+  googleSearchToken?: string;
   shownBooks: Array<{ bookId: string; rank: number }>;
 }
 
@@ -26,6 +27,7 @@ export interface Submission {
   language?: string;
   release: string;
   catalogSha256: string;
+  googleSearchToken?: string;
 }
 
 export interface Receipt { id: string; receipt: string }
@@ -46,6 +48,7 @@ export function buildSubmission(
     targetBookId, rating, reason, model: context.model, mode: context.mode,
     ...(context.language ? { language: context.language } : {}),
     release: context.release, catalogSha256: context.catalogSha256,
+    ...(context.googleSearchToken ? { googleSearchToken: context.googleSearchToken } : {}),
   };
 }
 

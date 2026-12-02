@@ -1,0 +1,50 @@
+name: Verify Google Books branch
+on:
+  push:
+    branches: [Vedant-Google-modification]
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Verify an existing public deployment
+        type: choice
+        options: ['off', proposal, feedback, pages]
+        default: 'off'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: violet-library/frontend/package-lock.json
+      - run: npm ci --prefix violet-library/frontend
+      - run: npm test --prefix violet-library/frontend
+      - run: npm run build --prefix violet-library/frontend
+      - run: node --test violet-library/feedback-api/test/*.test.js
+      - run: bash violet-library/feedback-api/scripts/build.sh
+      - run: node violet-library/feedback-api/scripts/validate-artifact.mjs
+      - name: Build and test the proposal worker
+        if: github.event_name == 'push' || inputs.live == 'off'
+        working-directory: proposal
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm run build:worker
+          tar -czf ../proposal-worker.tar.gz .openai/hosting.json dist/server
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' || inputs.live == 'off'
+        with:
+          name: proposal-worker
+          path: proposal-worker.tar.gz
+          retention-days: 2
+          if-no-files-found: error
+      - name: Verify live Google Books search
+        if: github.event_name == 'workflow_dispatch' && inputs.live != 'off'
+        env:
+          LIVE_STAGE: ${{ inputs.live }}
+        run: node violet-library/feedback-api/scripts/smoke-google-books.mjs
