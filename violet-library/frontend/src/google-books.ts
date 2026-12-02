@@ -32,6 +32,10 @@ function httpsUrl(value: unknown, fallback: string): string {
   if (typeof value !== 'string') return fallback;
   try {
     const url = new URL(value);
+    // The Books API can still give us HTTP links to its own HTTPS readers.
+    if (url.protocol === 'http:' && ['books.google.com', 'play.google.com'].includes(url.hostname)) {
+      url.protocol = 'https:';
+    }
     return url.protocol === 'https:' ? url.href : fallback;
   } catch {
     return fallback;

@@ -30,4 +30,21 @@ describe('Google Books adapter', () => {
     expect(() => buildGoogleBooksUrl('  ')).toThrow();
     expect(normalizeGoogleBooks([{ id: 'x' }, { volumeInfo: { title: 'No id' } }])).toEqual([]);
   });
+
+  it('opens legacy Google reader links over HTTPS', () => {
+    const books = normalizeGoogleBooks([
+      {
+        id: 'classic',
+        volumeInfo: { title: 'Classic Novel' },
+        accessInfo: { webReaderLink: 'http://play.google.com/books/reader?id=classic&source=gbs_api' },
+      },
+      { id: 'other', volumeInfo: { title: 'Other Book' }, accessInfo: { webReaderLink: 'http://example.com/reader' } },
+    ]);
+    expect(books[0]).toMatchObject({
+      access: 'web',
+      url: 'https://play.google.com/books/reader?id=classic&source=gbs_api',
+    });
+    expect(books[1].access).toBeUndefined();
+    expect(books[1].url).toBe('https://books.google.com/books?id=other');
+  });
 });
