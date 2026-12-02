@@ -3,12 +3,12 @@ const REASONS = new Set([
   'wrong_topic', 'too_advanced', 'too_basic', 'wrong_language',
   'inaccessible_link', 'poor_description', 'other',
 ]);
-const MODELS = new Set(['e5-small', 'e5-base', 'gte-base', 'keyword-only']);
+const MODELS = new Set(['e5-small', 'e5-base', 'gte-base', 'keyword-only', 'google-books']);
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 const FIELDS = new Set([
   'submissionId', 'query', 'results', 'targetBookId', 'rating', 'reason',
-  'model', 'mode', 'release', 'catalogSha256', 'language',
+  'model', 'mode', 'release', 'catalogSha256', 'language', 'googleSearchToken',
 ]);
 
 export class ValidationError extends Error {
@@ -30,8 +30,9 @@ export function validateSubmission(raw, { catalogSha256, knownBookIds }) {
   const query = raw.query.replace(/\s+/g, ' ').trim();
   requireCondition((query.length >= 3 || /\p{Script=Han}{2}/u.test(query)) && query.length <= 500 && !EMAIL.test(query),
     'Question is too short, too long, or contains an email address.');
+  const maxResults = raw.model === 'google-books' ? 15 : 10;
   requireCondition(Array.isArray(raw.results) && raw.results.length >= 1 &&
-    raw.results.length <= 10, 'Expected one to ten displayed books.');
+    raw.results.length <= maxResults, 'Invalid number of displayed books.');
   const seen = new Set();
   const results = raw.results.map((result, index) => {
     requireCondition(result && typeof result === 'object' && !Array.isArray(result) &&
@@ -49,8 +50,8 @@ export function validateSubmission(raw, { catalogSha256, knownBookIds }) {
   const reason = raw.reason ?? null;
   requireCondition(reason === null || REASONS.has(reason), 'Invalid reason.');
   requireCondition(MODELS.has(raw.model), 'Invalid model.');
-  requireCondition(raw.model === 'keyword-only'
-    ? raw.mode === 'keyword-only'
+  requireCondition(raw.model === 'keyword-only' ? raw.mode === 'keyword-only'
+    : raw.model === 'google-books' ? raw.mode === 'google-order' || raw.mode === 'google-reranked'
     : raw.mode === 'hybrid' || raw.mode === 'semantic', 'Invalid search mode.');
   requireCondition(typeof raw.release === 'string' &&
     /^[a-zA-Z0-9._-]{1,64}$/.test(raw.release), 'Invalid release.');
