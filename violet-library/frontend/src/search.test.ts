@@ -18,6 +18,16 @@ function book(id: string, title: string, description: string): Book {
 }
 
 describe('browser ranking', () => {
+  it('returns fifteen Google candidates in descending score order when requested', () => {
+    const books = Array.from({ length: 20 }, (_, i) => book(String(i), 'Business AI ' + i, 'Business examples'));
+    const vectors = new Float32Array(books.flatMap((_, i) => [20 - i, i + 1]));
+    const hits = rankBooks('business AI', new Float32Array([1, 0]), vectors,
+      buildSearchIndex(books), 'semantic', 0, undefined, false, 0, 15);
+    expect(hits).toHaveLength(15);
+    expect(hits.every((hit, i) => i === 0 || hits[i - 1].relevance >= hit.relevance)).toBe(true);
+    expect(hits.map(hit => hit.rank)).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
+  });
+
   it('keeps useful words from natural-language queries', () => {
     expect(tokens('I want a beginner book about AI for business')).toEqual(['beginner', 'ai', 'business']);
   });
