@@ -1,7 +1,7 @@
 const endpoint = 'https://www.googleapis.com/books/v1/volumes';
 const textEncoder = new TextEncoder();
 
-function json(body: unknown, status: number, origin: string): Response {
+function json(body, status, origin) {
   return new Response(JSON.stringify(body), { status, headers: {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -11,7 +11,7 @@ function json(body: unknown, status: number, origin: string): Response {
   } });
 }
 
-async function digest(value: string, secret?: string): Promise<string> {
+async function digest(value, secret) {
   const data = textEncoder.encode(value);
   const bytes = secret === undefined
     ? await crypto.subtle.digest('SHA-256', data)
@@ -20,24 +20,24 @@ async function digest(value: string, secret?: string): Promise<string> {
   return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
 }
 
-function encode(value: unknown): string {
+function encode(value) {
   return btoa(String.fromCharCode(...textEncoder.encode(JSON.stringify(value))))
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
-function decode(value: string): unknown {
+function decode(value) {
   const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(base64), c => c.charCodeAt(0))));
 }
 
-function same(a: string, b: string): boolean {
+function same(a, b) {
   if (a.length !== b.length) return false;
   let difference = 0;
   for (let i = 0; i < a.length; i += 1) difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return difference === 0;
 }
 
-export function googleUrl(query: string, language = '', key = ''): URL {
+export function googleUrl(query, language = '', key = '') {
   const q = query.trim();
   if (q.length < 3 || q.length > 500 || (language && !/^[a-z]{2}$/i.test(language))) {
     throw new Error('invalid_search');
@@ -53,16 +53,16 @@ export function googleUrl(query: string, language = '', key = ''): URL {
   return url;
 }
 
-export async function issueGoogleSearchToken(query: string, ids: string[], secret: string, now = Date.now()): Promise<string> {
+export async function issueGoogleSearchToken(query, ids, secret, now = Date.now()) {
   const payload = encode({ q: await digest(query.trim()), ids, exp: now + 30 * 60_000 });
   return payload + '.' + await digest(payload, secret);
 }
 
-export async function verifiedGoogleIds(token: string, query: string, secret: string, now = Date.now()): Promise<Set<string> | null> {
+export async function verifiedGoogleIds(token, query, secret, now = Date.now()) {
   try {
     const [payload, signature, extra] = token.split('.');
     if (!payload || !signature || extra || !same(await digest(payload, secret), signature)) return null;
-    const decoded = decode(payload) as { q?: unknown; ids?: unknown; exp?: unknown };
+    const decoded = decode(payload);
     if (decoded.q !== await digest(query.trim()) || typeof decoded.exp !== 'number' || decoded.exp < now ||
         decoded.exp > now + 30 * 60_000 || !Array.isArray(decoded.ids) || decoded.ids.length > 40 ||
         decoded.ids.some(id => typeof id !== 'string' || !/^google:[A-Za-z0-9_-]{1,80}$/.test(id))) return null;
@@ -72,18 +72,13 @@ export async function verifiedGoogleIds(token: string, query: string, secret: st
   }
 }
 
-export async function searchGoogleVolumes(
-  request: Request,
-  env: { GOOGLE_BOOKS_API_KEY?: string; RATE_PEPPER?: string; DB?: any },
-  origin: string,
-  fetcher: typeof fetch = fetch,
-): Promise<Response> {
+export async function searchGoogleVolumes(request, env, origin, fetcher = fetch) {
   if (!env.GOOGLE_BOOKS_API_KEY) return json({ code: 'API_KEY_REQUIRED' }, 503, origin);
   if (!env.RATE_PEPPER || !env.DB) return json({ code: 'SEARCH_UNAVAILABLE' }, 503, origin);
   const url = new URL(request.url);
   const query = url.searchParams.get('q') ?? '';
   const language = url.searchParams.get('language') ?? '';
-  let target: URL;
+  let target;
   try { target = googleUrl(query, language, env.GOOGLE_BOOKS_API_KEY); }
   catch { return json({ code: 'INVALID_QUERY' }, 400, origin); }
   const ip = request.headers.get('CF-Connecting-IP');
@@ -98,9 +93,9 @@ export async function searchGoogleVolumes(
     const response = await fetcher(target, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
     if (!response.ok) return json({ code: response.status === 429 ? 'SEARCH_LIMIT' : 'PROVIDER_UNAVAILABLE' },
       response.status === 429 ? 429 : 503, origin);
-    const data = await response.json() as { items?: unknown };
+    const data = await response.json();
     const items = Array.isArray(data.items) ? data.items.slice(0, 40) : [];
-    const ids = items.flatMap((item: any) =>
+    const ids = items.flatMap(item =>
       typeof item?.id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(item.id) &&
       typeof item?.volumeInfo?.title === 'string' ? ['google:' + item.id] : []);
     const searchToken = await issueGoogleSearchToken(query, ids, env.RATE_PEPPER);
