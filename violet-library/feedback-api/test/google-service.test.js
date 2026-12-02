@@ -11,6 +11,7 @@ test('Google request stays bounded to free eBooks', () => {
   assert.equal(url.searchParams.get('langRestrict'), 'en');
   assert.equal(url.searchParams.get('key'), 'test-key');
   assert.throws(() => googleUrl('x'));
+  assert.equal(googleUrl('论语').searchParams.get('q'), '论语');
 });
 
 test('Google search returns signed provider results without leaking the key', async () => {
