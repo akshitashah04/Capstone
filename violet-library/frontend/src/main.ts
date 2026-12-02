@@ -11,6 +11,8 @@ import { bookAccess } from './book-access';
 import { interpretQuery } from './query-intent';
 import { availableLanguages, bookLanguages, languageName } from './languages';
 import { createFeedbackWidget } from './feedback/widget';
+import { fetchGoogleBooks } from './google-search';
+import type { GoogleBook } from './google-books';
 import type { FeedbackState } from './feedback/widget';
 import type { FeedbackContext } from './feedback/client';
 
@@ -42,6 +44,9 @@ const subtitle = byId<HTMLParagraphElement>('results-subtitle');
 const scoreHelp = byId<HTMLDetailsElement>('score-help');
 const scoreMethod = byId<HTMLParagraphElement>('score-method');
 const modelLabel = byId<HTMLDivElement>('results-model');
+const googleViews = byId<HTMLDivElement>('google-views');
+const ourOrder = byId<HTMLButtonElement>('our-order');
+const googleOrder = byId<HTMLButtonElement>('google-order');
 const more = byId<HTMLButtonElement>('more-button');
 const listFeedback = byId<HTMLDivElement>('list-feedback');
 const voice = byId<HTMLButtonElement>('voice-button');
@@ -59,6 +64,11 @@ let currentHits: SearchHit[] = [];
 let visibleCount = 5;
 let activeQuery = '';
 let activeModel: ModelKey = DEFAULT_MODEL;
+let activeSource: 'catalog' | 'google' = 'catalog';
+let googleView: 'ours' | 'google' = 'ours';
+let ourGoogleHits: SearchHit[] = [];
+let originalGoogleHits: SearchHit[] = [];
+let googleSearchToken = '';
 let activeLanguage = '';
 let activeFullText = false;
 let activeYear = 0;
@@ -66,14 +76,15 @@ const savedIds = loadReadingList();
 let feedbackStates = new Map<string, FeedbackState>();
 
 function feedbackContext(): FeedbackContext {
-  if (!catalog) throw new Error('The book catalog is unavailable.');
+  if (activeSource === 'catalog' && !catalog) throw new Error('The book catalog is unavailable.');
   return {
     query: activeQuery,
-    model: activeModel,
-    mode: 'semantic',
+    model: activeSource === 'google' ? 'google-books' : activeModel,
+    mode: activeSource === 'google' ? (googleView === 'ours' ? 'google-reranked' : 'google-order') : 'semantic',
     language: activeLanguage || undefined,
     release: import.meta.env.VITE_RELEASE_ID ?? 'local',
-    catalogSha256: catalog.checksum,
+    catalogSha256: activeSource === 'google' ? 'google-books-live-v1' : catalog!.checksum,
+    ...(activeSource === 'google' ? { googleSearchToken } : {}),
     shownBooks: currentHits.slice(0, visibleCount).map(hit => ({ bookId: hit.book.id, rank: hit.rank })),
   };
 }
@@ -182,7 +193,7 @@ function embed(text: string, model: ModelKey, source: Catalog, prepared: boolean
 
 function warmSearch(): void {
   window.clearTimeout(warmTimer);
-  if (compactSearch) return;
+  if (compactSearch || modelSelect.value === 'google-books') return;
   const connection = (navigator as Navigator & {
     connection?: { saveData?: boolean; effectiveType?: string };
   }).connection;
@@ -345,7 +356,10 @@ function renderCard(hit: SearchHit): HTMLElement {
   const scoreLabel = document.createElement('span');
   scoreLabel.textContent = 'Relevance';
   const scoreValue = document.createElement('strong');
-  scoreValue.textContent = `${displayRelevance(hit.relevance)} / 100`;
+  scoreValue.textContent = activeSource === 'google' && googleView === 'google'
+    ? `Google rank #${(hit.book as GoogleBook).providerRank}`
+    : `${displayRelevance(hit.relevance)} / 100`;
+  if (activeSource === 'google' && googleView === 'google') scoreLabel.textContent = 'Original order';
   score.append(scoreLabel, scoreValue);
   const save = document.createElement('button');
   save.className = 'secondary-button';
@@ -354,7 +368,8 @@ function renderCard(hit: SearchHit): HTMLElement {
   save.textContent = savedIds.has(hit.book.id) ? 'Saved' : 'Save to reading list';
   save.setAttribute('aria-pressed', String(savedIds.has(hit.book.id)));
   save.addEventListener('click', () => toggleSaved(hit.book));
-  actions.append(save, citationControl(hit.book));
+  if (activeSource !== 'google') actions.append(save);
+  actions.append(citationControl(hit.book));
   if (access.sourceUrl) {
     const source = document.createElement('a');
     source.className = 'book-source';
@@ -380,17 +395,54 @@ function renderHits(): void {
     ? `Showing ${visibleResults} ${visibleResults === 1 ? 'result' : 'results'}${refinements}`
     : '';
   scoreHelp.hidden = !currentHits.length;
-  scoreMethod.textContent = 'The model compares the meaning of your question and each book’s metadata using cosine similarity. Use the displayed score to compare results within the same search.';
+  scoreMethod.textContent = activeSource === 'google'
+    ? googleView === 'ours'
+      ? 'Our score compares your question with the metadata of books Google returned. It is a relative search signal, not a confidence percentage.'
+      : 'Google lists these books in its original order. Its API does not provide a numeric relevance score.'
+    : 'The model compares the meaning of your question and each book’s metadata using cosine similarity. Use the displayed score to compare results within the same search.';
   if (!currentHits.length) {
     const intent = interpretQuery(activeQuery);
     const languageNameSuffix = activeLanguage ? ` in ${languageName(activeLanguage)}` : '';
     const message = intent.usStudentVisa
       ? `No books in this catalog${languageNameSuffix} directly cover the requested U.S. student visa topic.`
-      : `No matching books in this catalog${languageNameSuffix}. Try a different search or book language.`;
+      : activeSource === 'google'
+        ? `No matching free Google eBooks${languageNameSuffix}. Try another question or book language.`
+        : `No matching books in this catalog${languageNameSuffix}. Try a different search or book language.`;
     setStatus(activeFullText && !intent.usStudentVisa
       ? `No direct full-text matches in this catalog${languageNameSuffix}. Clear the full-text filter to include catalog records.`
       : message);
   }
+}
+
+async function searchGoogle(text: string, model: ModelKey): Promise<void> {
+  activeLanguage = languageSelect.value;
+  activeFullText = fullTextOnly.checked;
+  activeYear = Number(publishedSince.value);
+  const { books, searchToken } = await fetchGoogleBooks(text, activeLanguage);
+  googleSearchToken = searchToken;
+  const eligible = books.filter(book => (!activeYear || (book.year !== null && book.year >= activeYear)) &&
+    (!activeFullText || book.access === 'web'));
+  originalGoogleHits = eligible.slice(0, 15).map((book, index) => ({
+    book, rank: index + 1, relevance: 0, semanticSimilarity: 0,
+  }));
+  const described = eligible.filter(book => book.description);
+  if (described.length) {
+    const source = { books: described, checksum: `google:${described.map(book => book.id).join(',')}`,
+      manifest: { books: 0 } } as Catalog;
+    setStatus(`Comparing ${described.length} Google eBooks with ${MODELS[model].label}…`);
+    const { vector, supplement } = await embed(interpretQuery(text).embeddingText, model, source, false);
+    ourGoogleHits = rankBooks(text, vector, supplement, buildSearchIndex(described),
+      'hybrid', 1, activeLanguage, activeFullText, activeYear, 15);
+  } else ourGoogleHits = [];
+  googleView = 'ours';
+  ourOrder.setAttribute('aria-pressed', 'true');
+  googleOrder.setAttribute('aria-pressed', 'false');
+  googleViews.hidden = false;
+  currentHits = ourGoogleHits;
+  visibleCount = 10;
+  modelLabel.textContent = `Google Books · Our ranking (${MODELS[model].label})`;
+  setStatus('');
+  renderHits();
 }
 
 async function search(): Promise<void> {
@@ -409,23 +461,38 @@ async function search(): Promise<void> {
     return;
   }
   window.clearTimeout(warmTimer);
-  const model = selectSearchModel(modelSelect.value, compactSearch);
+  const googleSelected = modelSelect.value === 'google-books';
+  const model = googleSelected ? (compactSearch ? COMPACT_MODEL : DEFAULT_MODEL)
+    : selectSearchModel(modelSelect.value, compactSearch);
+  activeSource = googleSelected ? 'google' : 'catalog';
   activeQuery = text;
   activeModel = model;
   subtitle.textContent = '';
   scoreHelp.hidden = true;
   scoreHelp.open = false;
   feedbackStates = new Map();
+  googleViews.hidden = true;
+  googleSearchToken = '';
   results.hidden = false;
   currentHits = [];
   list.replaceChildren();
   listFeedback.replaceChildren();
   more.hidden = true;
   setBusy(true);
-  setStatus(`Preparing ${MODELS[model].label}. First use may download about ${MODELS[model].downloadMb} MB.`);
-  modelLabel.textContent = `${MODELS[model].label} · Semantic search`;
+  setStatus(googleSelected ? 'Searching free Google eBooks…'
+    : `Preparing ${MODELS[model].label}. First use may download about ${MODELS[model].downloadMb} MB.`);
+  modelLabel.textContent = googleSelected ? 'Google Books · Live search' : `${MODELS[model].label} · Semantic search`;
   results.scrollIntoView({ behavior: 'smooth', block: 'start' });
   try {
+    if (googleSelected) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('q', text);
+      url.searchParams.set('model', 'google-books');
+      url.searchParams.set('mode', 'google-reranked');
+      history.replaceState(null, '', url);
+      await searchGoogle(text, model);
+      return;
+    }
     catalog ??= setCatalog(await loadCatalog());
     activeLanguage = languageSelect.value;
     activeFullText = fullTextOnly.checked;
@@ -482,13 +549,30 @@ query.addEventListener('input', () => {
   warmSearch();
 });
 modelSelect.addEventListener('change', warmSearch);
+function showGoogleView(view: 'ours' | 'google'): void {
+  if (activeSource !== 'google') return;
+  googleView = view;
+  currentHits = view === 'ours' ? ourGoogleHits : originalGoogleHits;
+  ourOrder.setAttribute('aria-pressed', String(view === 'ours'));
+  googleOrder.setAttribute('aria-pressed', String(view === 'google'));
+  visibleCount = 10;
+  modelLabel.textContent = view === 'ours'
+    ? `Google Books · Our ranking (${MODELS[activeModel].label})`
+    : 'Google Books · Original order';
+  const url = new URL(window.location.href);
+  url.searchParams.set('mode', view === 'ours' ? 'google-reranked' : 'google-order');
+  history.replaceState(null, '', url);
+  renderHits();
+}
+ourOrder.addEventListener('click', () => showGoogleView('ours'));
+googleOrder.addEventListener('click', () => showGoogleView('google'));
 query.addEventListener('keydown', event => {
   if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
     event.preventDefault(); form.requestSubmit();
   }
 });
 more.addEventListener('click', () => {
-  visibleCount = 10;
+  visibleCount = activeSource === 'google' ? 15 : 10;
   renderHits();
   more.hidden = true;
 });
@@ -543,11 +627,12 @@ const initialYear = params.get('year');
 if (initialYear && Array.from(publishedSince.options).some(option => option.value === initialYear)) {
   publishedSince.value = initialYear;
 }
-modelSelect.value = selectSearchModel(params.get('model'), compactSearch);
+modelSelect.value = params.get('model') === 'google-books'
+  ? 'google-books' : selectSearchModel(params.get('model'), compactSearch);
 if (compactSearch) {
   for (const option of Array.from(modelSelect.options)) {
     if (option.value === COMPACT_MODEL) option.textContent = 'E5 Small (mobile semantic search)';
-    else option.disabled = true;
+    else if (option.value !== 'google-books') option.disabled = true;
   }
 }
 const initialQuery = params.get('q');
