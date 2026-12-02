@@ -1,4 +1,3 @@
-import { cleanDescription } from './book-text';
 import type { Book } from './types';
 
 export interface GoogleBook extends Book {
@@ -22,7 +21,7 @@ interface GoogleVolume {
 }
 
 function text(value: unknown): string {
-  return typeof value === 'string' ? cleanDescription(value).trim() : '';
+  return typeof value === 'string' ? value.replace(/<[^>]*>/g, ' ').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim() : '';
 }
 
 function strings(value: unknown): string[] {
