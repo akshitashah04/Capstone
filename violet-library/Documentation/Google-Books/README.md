@@ -34,6 +34,8 @@ The existing catalog models keep their five-then-ten display and current ranking
 - The existing Capstone feedback Site currently reports no owner or editor access for this connected account. Its owner must add `GOOGLE_BOOKS_API_KEY` as a secret in that Site and deploy the updated feedback service before this branch is merged.
 - Google Books results have not yet been tested through the public Capstone app; the branch remains a draft until the service is configured and verified.
 
+For the Site owner and release engineer, use the [step-by-step handoff](HANDOFF.md) or its [PDF copy](HANDOFF.pdf).
+
 ## Remote setup and release order
 
 The Google Books API requires a project identifier. Books API and a restricted key have been prepared in `nyu-library-books-prototype`. The owner of the existing Capstone feedback service must store that key as `GOOGLE_BOOKS_API_KEY` in its remote secret configuration and check the project's quota and billing conditions before public use. Do not add the key to GitHub, a Vite variable, a browser URL, or chat. The service does not echo the key or Google error text to visitors.
