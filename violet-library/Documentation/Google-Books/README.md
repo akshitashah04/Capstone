@@ -25,9 +25,18 @@ The existing catalog models keep their five-then-ten display and current ranking
 | `feedback-api/worker/index.js` | Service route and feedback token verification |
 | `feedback-api/worker/validation.js` | Google mode and 15-book feedback validation |
 
+## Setup record — 1 December 2026
+
+- Created the dedicated Google Cloud project `nyu-library-books-prototype` under No organization.
+- Enabled `books.googleapis.com` in that project.
+- Created `NYU Libraries Prototype – Books API`, restricted to Books API. The key value is not in this repository.
+- No payment details were entered during setup. The free trial was not started.
+- The existing Capstone feedback Site currently reports no owner or editor access for this connected account. Its owner must add `GOOGLE_BOOKS_API_KEY` as a secret in that Site and deploy the updated feedback service before this branch is merged.
+- Google Books results have not yet been tested through the public Capstone app; the branch remains a draft until the service is configured and verified.
+
 ## Remote setup and release order
 
-The Google Books API requires a project identifier. A maintainer must enable Books API in a Google Cloud project, create an API key, check the project's quota and billing conditions, and store the key as `GOOGLE_BOOKS_API_KEY` in the existing feedback service's remote secret configuration. Do not add the key to GitHub, a Vite variable, a browser URL, or chat. The service does not echo the key or Google error text to visitors.
+The Google Books API requires a project identifier. Books API and a restricted key have been prepared in `nyu-library-books-prototype`. The owner of the existing Capstone feedback service must store that key as `GOOGLE_BOOKS_API_KEY` in its remote secret configuration and check the project's quota and billing conditions before public use. Do not add the key to GitHub, a Vite variable, a browser URL, or chat. The service does not echo the key or Google error text to visitors.
 
 1. Run `Verify Google Books branch` in GitHub Actions; it tests and builds on a temporary runner.
 2. Deploy the updated feedback service code using the existing feedback release procedure. Add the key as a remote secret and verify the Google endpoint returns a signed response.
