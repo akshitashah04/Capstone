@@ -143,7 +143,9 @@ function workerFor(model: ModelKey): Worker {
   return selected;
 }
 
-function embed(text: string, model: ModelKey, source: Catalog, prepared: boolean): Promise<{
+function embed(text: string, model: ModelKey,
+  source: Pick<Catalog, 'books' | 'checksum'> & { manifest: Pick<Catalog['manifest'], 'books'> },
+  prepared: boolean): Promise<{
   vector: Float32Array;
   supplement: Float32Array;
 }> {
@@ -428,7 +430,7 @@ async function searchGoogle(text: string, model: ModelKey): Promise<void> {
   const described = eligible.filter(book => book.description);
   if (described.length) {
     const source = { books: described, checksum: `google:${described.map(book => book.id).join(',')}`,
-      manifest: { books: 0 } } as Catalog;
+      manifest: { books: 0 } };
     setStatus(`Comparing ${described.length} Google eBooks with ${MODELS[model].label}…`);
     const { vector, supplement } = await embed(interpretQuery(text).embeddingText, model, source, false);
     ourGoogleHits = rankBooks(text, vector, supplement, buildSearchIndex(described),
