@@ -47,6 +47,7 @@ const modelLabel = byId<HTMLDivElement>('results-model');
 const googleViews = byId<HTMLDivElement>('google-views');
 const ourOrder = byId<HTMLButtonElement>('our-order');
 const googleOrder = byId<HTMLButtonElement>('google-order');
+const catalogFallback = byId<HTMLButtonElement>('catalog-fallback');
 const more = byId<HTMLButtonElement>('more-button');
 const listFeedback = byId<HTMLDivElement>('list-feedback');
 const voice = byId<HTMLButtonElement>('voice-button');
@@ -68,8 +69,9 @@ let visibleCount = 5;
 let activeQuery = '';
 let activeModel: ModelKey = DEFAULT_MODEL;
 let activeSource: 'catalog' | 'google' = 'catalog';
-let googleView: 'ours' | 'google' = 'ours';
-let ourGoogleHits: SearchHit[] = [];
+let googleView: 'ours' | 'google' = 'google';
+let googleRankingIndex: ReturnType<typeof buildSearchIndex> | null = null;
+let ourGoogleHits: SearchHit[] | null = null;
 let originalGoogleHits: SearchHit[] = [];
 let googleSearchToken = '';
 let activeLanguage = '';
@@ -413,6 +415,7 @@ function renderHits(): void {
       ? 'Our score compares your question with the metadata of books Google returned. It is a relative search signal, not a confidence percentage.'
       : 'Google lists these books in its original order. Its API does not provide a numeric relevance score.'
     : 'The model compares the meaning of your question and each book’s metadata using cosine similarity. Use the displayed score to compare results within the same search.';
+  catalogFallback.hidden = activeSource !== 'google' || currentHits.length > 0;
   if (currentHits.length) {
     setStatus('');
     return;
@@ -433,7 +436,7 @@ function renderHits(): void {
     : message);
 }
 
-async function searchGoogle(text: string, model: ModelKey): Promise<void> {
+async function searchGoogle(text: string): Promise<void> {
   const { books, searchToken } = await fetchGoogleBooks(text, activeLanguage);
   googleSearchToken = searchToken;
   const eligible = books.filter(book => {
@@ -444,24 +447,42 @@ async function searchGoogle(text: string, model: ModelKey): Promise<void> {
   originalGoogleHits = eligible.slice(0, 15).map((book, index) => ({
     book, rank: index + 1, relevance: 0, semanticSimilarity: 0,
   }));
-  const described = eligible.filter(book => book.description);
-  if (described.length) {
-    const source = { books: described, checksum: `google:${described.map(book => book.id).join(',')}`,
-      manifest: { books: 0 } };
-    setStatus(`Comparing ${described.length} Google eBooks with ${MODELS[model].label}…`);
+  googleRankingIndex = buildSearchIndex(eligible, false);
+  ourOrder.disabled = !hasEligibleBooks(text, googleRankingIndex, activeLanguage, activeFullText, activeYear);
+  googleViews.hidden = !originalGoogleHits.length;
+  showGoogleView('google');
+}
+
+async function rerankGoogle(): Promise<void> {
+  if (activeSource !== 'google' || submit.disabled || ourOrder.disabled || !googleRankingIndex) return;
+  if (ourGoogleHits) {
+    showGoogleView('ours');
+    return;
+  }
+
+  const index = googleRankingIndex;
+  const text = activeQuery;
+  const model = activeModel;
+  const source = {
+    books: index.books,
+    checksum: `google:${index.books.map(book => book.id).join(',')}`,
+    manifest: { books: 0 },
+  };
+  ourOrder.disabled = true;
+  setBusy(true);
+  setStatus(`Comparing Google eBooks with ${MODELS[model].label}…`);
+  try {
     const { vector, supplement } = await embed(interpretQuery(text).embeddingText, model, source, false);
-    ourGoogleHits = rankBooks(text, vector, supplement, buildSearchIndex(described, false),
-      'semantic', 0, activeLanguage, activeFullText, activeYear, 15);
-  } else ourGoogleHits = [];
-  googleView = 'ours';
-  ourOrder.setAttribute('aria-pressed', 'true');
-  googleOrder.setAttribute('aria-pressed', 'false');
-  googleViews.hidden = false;
-  currentHits = ourGoogleHits;
-  visibleCount = 10;
-  modelLabel.textContent = `Google Books · Our ranking (${MODELS[model].label})`;
-  setStatus('');
-  renderHits();
+    ourGoogleHits = rankBooks(text, vector, supplement, index, 'semantic', 0,
+      activeLanguage, activeFullText, activeYear, 15);
+    showGoogleView('ours');
+  } catch {
+    showGoogleView('google');
+    setStatus('Semantic ranking could not finish. You can still open books in Google’s order.', true);
+  } finally {
+    setBusy(false);
+    ourOrder.disabled = false;
+  }
 }
 
 async function search(): Promise<void> {
@@ -494,7 +515,11 @@ async function search(): Promise<void> {
   scoreHelp.open = false;
   feedbackStates = new Map();
   googleViews.hidden = true;
+  catalogFallback.hidden = true;
   googleSearchToken = '';
+  ourGoogleHits = null;
+  googleRankingIndex = null;
+  originalGoogleHits = [];
   results.hidden = false;
   currentHits = [];
   list.replaceChildren();
@@ -508,7 +533,7 @@ async function search(): Promise<void> {
   const url = new URL(window.location.href);
   url.searchParams.set('q', text);
   url.searchParams.set('model', googleSelected ? 'google-books' : model);
-  url.searchParams.set('mode', googleSelected ? 'google-reranked' : 'semantic');
+  url.searchParams.set('mode', googleSelected ? 'google-order' : 'semantic');
   if (activeLanguage) url.searchParams.set('lang', activeLanguage);
   else url.searchParams.delete('lang');
   if (activeFullText) url.searchParams.set('access', 'full');
@@ -518,7 +543,7 @@ async function search(): Promise<void> {
   history.replaceState(null, '', url);
   try {
     if (googleSelected) {
-      await searchGoogle(text, model);
+      await searchGoogle(text);
       return;
     }
     catalog ??= setCatalog(await loadCatalog());
@@ -553,6 +578,11 @@ async function search(): Promise<void> {
     renderHits();
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Search could not finish.';
+    if (googleSelected) {
+      setStatus(message, true);
+      catalogFallback.hidden = false;
+      return;
+    }
     const downloadInterrupted = /network error|failed to fetch/i.test(message);
     const retry = compactSearch ? 'Tap Find books to retry.' : 'Try again or choose another model.';
     const guidance = downloadInterrupted
@@ -574,7 +604,7 @@ modelSelect.addEventListener('change', warmSearch);
 function showGoogleView(view: 'ours' | 'google'): void {
   if (activeSource !== 'google') return;
   googleView = view;
-  currentHits = view === 'ours' ? ourGoogleHits : originalGoogleHits;
+  currentHits = view === 'ours' ? ourGoogleHits ?? [] : originalGoogleHits;
   ourOrder.setAttribute('aria-pressed', String(view === 'ours'));
   googleOrder.setAttribute('aria-pressed', String(view === 'google'));
   visibleCount = 10;
@@ -586,7 +616,11 @@ function showGoogleView(view: 'ours' | 'google'): void {
   history.replaceState(null, '', url);
   renderHits();
 }
-ourOrder.addEventListener('click', () => showGoogleView('ours'));
+ourOrder.addEventListener('click', () => { void rerankGoogle(); });
+catalogFallback.addEventListener('click', () => {
+  modelSelect.value = selectSearchModel(null, compactSearch);
+  form.requestSubmit();
+});
 googleOrder.addEventListener('click', () => showGoogleView('google'));
 query.addEventListener('keydown', event => {
   if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {

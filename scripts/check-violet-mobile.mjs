@@ -94,6 +94,38 @@ try {
   await expect(mobile.locator('#results-subtitle')).toContainText('Hindi', { timeout: 150_000 });
   await expect(mobile.locator('#results-list')).toContainText(/गोदान|प्रेमाश्रम/);
   console.log('Mobile WebKit found Hindi fiction for a natural-language Hindi search.');
+  if (process.env.VIOLET_TEST_GOOGLE_API === '1') {
+    const live = await browser.newPage(devices['iPhone 13']);
+    let providerUnavailable = false;
+    let modelAttempts = 0;
+    await live.route('**/v1/google-books?**', route => route.fulfill({
+      status: providerUnavailable ? 503 : 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      json: providerUnavailable ? { code: 'PROVIDER_UNAVAILABLE' } : {
+        items: [{ id: 'book-alpha', volumeInfo: { title: 'A free Google eBook', language: 'en',
+          description: 'An illustrated guide to plant-based cooking.' },
+        accessInfo: { webReaderLink: 'https://books.google.com/books?id=book-alpha' } }],
+        searchToken: 'mobile-test-token',
+      },
+    }));
+    await live.route('**/assets/model-worker-*.js', route => {
+      modelAttempts += 1;
+      return route.abort();
+    });
+    await live.goto(`${site}?q=vegetarian+cooking&lang=en&model=google-books`);
+    await live.getByRole('button', { name: 'Find books' }).click();
+    await expect(live.getByRole('heading', { name: 'A free Google eBook' })).toBeVisible();
+    await expect(live.getByRole('button', { name: "Google's order" })).toHaveAttribute('aria-pressed', 'true');
+    assert.equal(modelAttempts, 0, 'Live Google results waited for a semantic model.');
+    await live.getByRole('button', { name: 'Our ranking' }).click();
+    await expect(live.locator('#status')).toContainText('Semantic ranking could not finish');
+    await expect(live.getByRole('heading', { name: 'A free Google eBook' })).toBeVisible();
+    providerUnavailable = true;
+    await live.getByRole('button', { name: 'Find books' }).click();
+    await expect(live.getByRole('button', { name: 'Search the library catalog' })).toBeVisible();
+    console.log('Mobile WebKit showed Google results without a model, kept them after a ranking failure, and offered catalog search after a provider failure.');
+  }
 } finally {
   try {
     await browser?.close();

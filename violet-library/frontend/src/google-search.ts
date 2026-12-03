@@ -17,7 +17,7 @@ export async function fetchGoogleBooks(query: string, language = ''): Promise<Go
   if (restrictedLanguage) url.searchParams.set('language', restrictedLanguage);
   let response: Response;
   try {
-    response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(22000) });
   } catch {
     throw new Error('Google Books could not connect. Please try again.');
   }
