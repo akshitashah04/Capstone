@@ -72,7 +72,7 @@ try {
   await expect(mobile.locator('body')).toContainText(/END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK/i);
   console.log(`Mobile WebKit returned and opened ${title} for “Veg food”.`);
   await mobile.goto(site);
-  await expect(mobile.locator('[data-library-count="zh"]')).toHaveText(/^[1-9]\d+ books$/u);
+  await expect(mobile.locator('[data-library-count="zh"]')).toHaveText(/^[1-9]\d{0,2}(?:,\d{3})* books$/u);
   const chineseShelf = mobile.getByRole('button', { name: /中文 Chinese/ });
   await chineseShelf.click();
   await expect(mobile.locator('#language')).toHaveValue('zh');
