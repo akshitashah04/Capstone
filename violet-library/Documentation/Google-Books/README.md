@@ -1,6 +1,6 @@
 # Google Books search integration
 
-This branch adds a Google Books option to Violet Library. The API supplies the first page of up to 40 free eBooks. Google chooses that candidate pool. Violet Library can show Google's order or rerank those candidates with its existing browser encoder and a small keyword signal. No bulk Google catalog is copied into Git or onto a teammate's laptop.
+Violet Library includes a Google Books option. The API supplies the first page of up to 40 free eBooks. Violet Library filters those candidates by the supported book languages and ranks them using its browser encoder. Google's original order is available for comparison. No bulk Google catalog is copied into Git.
 
 ## Visitor flow
 

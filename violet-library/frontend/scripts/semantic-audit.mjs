@@ -88,7 +88,7 @@ try {
       const position = row.relevant.length ? hits.findIndex(hit => row.relevant.includes(hit.book.id)) : -1;
       const reciprocalRank = row.relevant.length ? (position < 0 ? 0 : 1 / (position + 1)) : Number(!hits.length);
       return {
-        weight, reciprocalRank, pass: row.relevant.length ? position >= 0 && position < 5 : !hits.length,
+        weight, reciprocalRank, pass: row.relevant.length ? position >= 0 && position < (row.maxRank ?? 5) : !hits.length,
         top: hits.slice(0, 5).map(hit => ({
           title: hit.book.title, score: Number(hit.relevance.toFixed(4)),
         })),

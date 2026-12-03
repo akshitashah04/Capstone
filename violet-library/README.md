@@ -24,7 +24,13 @@ The demo indexes six freely readable publications on U.S. student visas, includi
 
 ## Broader open textbook coverage
 
-The catalog includes 52 OpenStax textbooks across computing, business, economics, social science, humanities, mathematics, science, nursing, and study skills. Book links open the free full-text editions on the publisher’s site, including a Spanish statistics textbook. The collection also includes two additional Chinese books from Project Gutenberg and two Hindi novels from Wikisource. Book descriptions in the demo are original summaries. The browser generates supplemental vectors in small batches and caches them for the current catalog and model revision.
+The source catalog includes 52 OpenStax textbooks across computing, business, economics, social science, humanities, mathematics, science, nursing, and study skills. Available reading links go to the publisher’s free full-text editions. The browser loads precomputed vectors for supplemental books and can rebuild them in small batches if the prepared file is unavailable.
+
+## English, Chinese, and Hindi collections
+
+The public search and language filters cover English, Chinese, and Hindi. Queries can be in a different language from the books you want to read. Other catalog rows remain in the source snapshot so the precomputed vectors and feedback history stay aligned.
+
+The December expansion adds twenty Chinese works from Project Gutenberg and two Hindi novels from Hindi Wikisource, *सेवासदन* and *परीक्षा गुरु*. All twenty-six Chinese records have bundled, mobile-friendly readers with the original text, edition notices, source links, and Project Gutenberg terms. Catalog descriptions are original summaries. The Hindi links point to the first chapter and the source page provides a table of contents.
 
 ## Semantic relevance audit
 
@@ -50,6 +56,6 @@ The browser reads supplemental embeddings prepared from the pinned models and ch
 
 GTE Base is the desktop default. The [initial 11-case audit](https://github.com/akshitashah04/Capstone/actions/runs/45556042090) put the target first on all nine answerable queries and correctly returned no results in two cases. The [model benchmark](https://github.com/akshitashah04/Capstone/actions/runs/45555426104) measured 3.7 seconds for GTE supplemental encoding on a hosted runner. Precomputing the vectors replaces that step with a file load. The benchmark does not measure users’ browser or network latency. The first search still needs to download its model.
 
-## Google Books branch
+## Google Books
 
-The `Vedant-Google-modification` branch adds a Google Books search method with two views: our descending relevance ranking and Google's original order. It requests at most 40 free eBooks per question, shows ten first and five more on request, and collects feedback with a signed result list. The Google method requires a `GOOGLE_BOOKS_API_KEY` secret in the remote feedback service before public use. The [Google Books runbook](Documentation/Google-Books/README.md) gives the file map, setup, limits, and release steps. No Google bulk dataset is committed.
+Google Books requests up to 40 free eBooks and filters returned records to the supported languages. The default view ranks the results by their semantic match to the query. The original Google order remains available for comparison. Each view shows up to ten books initially and five more on request, with signed feedback submitted to the same service. The deployed service reuses the NYU Library Next server-side connection described in the [Google Books runbook](Documentation/Google-Books/README.md).

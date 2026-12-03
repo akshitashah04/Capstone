@@ -1,7 +1,7 @@
 import type { Book, ModelKey, SearchHit, SearchMode } from './types';
 import { bookAccess } from './book-access';
 import { cleanDescription } from './book-text';
-import { bookLanguages } from './languages';
+import { libraryBookLanguages } from './languages';
 import { interpretQuery, supportsQueryIntent } from './query-intent';
 
 const MAX_KEYWORD_BONUS = 0.025;
@@ -63,7 +63,7 @@ export function buildSearchIndex(books: Book[], includeKeywords = true): SearchI
     return {
       terms: termWeights,
       length: Array.from(termWeights.values()).reduce((a, b) => a + b, 0),
-      languages: bookLanguages(book),
+      languages: libraryBookLanguages(book),
       hasDescription: Boolean(cleanDescription(book.description)),
       fullText: bookAccess(book).type !== 'record',
       year: book.year,
@@ -78,7 +78,7 @@ function eligiblePositions(query: string, index: SearchIndex, language?: string,
   return index.terms.flatMap((book, position) =>
     book.hasDescription && (!fullTextOnly || book.fullText) &&
     (!minYear || (book.year !== null && book.year >= minYear)) &&
-    (!language || book.languages.includes(language)) &&
+      (language ? book.languages.includes(language) : book.languages.length > 0) &&
     supportsQueryIntent(book.metadata, intent) ? [position] : []);
 }
 

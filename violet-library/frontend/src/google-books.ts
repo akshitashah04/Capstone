@@ -1,4 +1,5 @@
 import type { Book } from './types';
+import { languageCode } from './languages';
 
 export interface GoogleBook extends Book {
   providerRank: number;
@@ -70,7 +71,7 @@ export function normalizeGoogleBooks(items: unknown): GoogleBook[] {
     const reader = httpsUrl(item.accessInfo?.webReaderLink, '');
     const info = httpsUrl(item.volumeInfo?.infoLink, canonical);
     const yearMatch = text(item.volumeInfo?.publishedDate).match(/^\d{4}/);
-    const language = text(item.volumeInfo?.language).toLowerCase().split(/[-_]/)[0];
+    const language = languageCode(text(item.volumeInfo?.language));
     books.push({
       id: `google:${id}`,
       providerRank: index + 1,
@@ -78,7 +79,7 @@ export function normalizeGoogleBooks(items: unknown): GoogleBook[] {
       authors: strings(item.volumeInfo?.authors),
       subjects: strings(item.volumeInfo?.categories),
       description: text(item.volumeInfo?.description) || text(item.searchInfo?.textSnippet),
-      languages: /^[a-z]{2,3}$/.test(language) ? [language] : [],
+      languages: language ? [language] : [],
       year: yearMatch ? Number(yearMatch[0]) : null,
       publisher: text(item.volumeInfo?.publisher) || undefined,
       url: reader || info,

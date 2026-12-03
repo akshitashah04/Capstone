@@ -58,13 +58,11 @@
     ]
   },
   {
-    "id": "stats-es",
+    "id": "unsupported-spanish",
     "split": "holdout",
     "language": "es",
     "query": "I need a beginner book on probability, sampling and confidence intervals. Please find one written in Spanish.",
-    "relevant": [
-      "openstax-intro-estadistica-es"
-    ]
+    "relevant": []
   },
   {
     "id": "china-technology",
@@ -112,5 +110,57 @@
       "gutenberg-14594",
       "gutenberg-69812"
     ]
+  },
+  {
+    "id": "chinese-military-history",
+    "split": "holdout",
+    "language": "zh",
+    "query": "我想了解古代战争中的用兵、谋略和战场决策。",
+    "relevant": [
+      "gutenberg-23864",
+      "gutenberg-7340"
+    ],
+    "maxRank": 3
+  },
+  {
+    "id": "chinese-song-city",
+    "split": "holdout",
+    "language": "zh",
+    "query": "北宋都城的市集、节庆和居民生活是什么样的？",
+    "relevant": [
+      "gutenberg-24137"
+    ],
+    "maxRank": 3
+  },
+  {
+    "id": "english-to-chinese-city",
+    "split": "holdout",
+    "language": "zh",
+    "query": "I want a book in Chinese about markets, food and festivals in the Song capital of Kaifeng.",
+    "relevant": [
+      "gutenberg-24137"
+    ],
+    "maxRank": 3
+  },
+  {
+    "id": "chinese-science-essay",
+    "split": "holdout",
+    "language": "zh",
+    "query": "我想了解古人的天文观测、磁针和活字印刷。",
+    "relevant": [
+      "gutenberg-27292"
+    ],
+    "maxRank": 3
+  },
+  {
+    "id": "hindi-social-fiction",
+    "split": "holdout",
+    "language": "hi",
+    "query": "मुझे ऐसा उपन्यास चाहिए जिसमें दहेज और शादी के कारण किसी स्त्री के जीवन की मुश्किलें दिखाई गई हों।",
+    "relevant": [
+      "wikisource-hi-sevasadan",
+      "wikisource-hi-nirmala"
+    ],
+    "maxRank": 3
   }
 ]

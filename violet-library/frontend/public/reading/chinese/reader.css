@@ -1,0 +1,43 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  background: Canvas;
+  color: CanvasText;
+}
+
+body {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 5vw, 2.5rem);
+}
+
+.reader-header {
+  padding-block-end: 1.25rem;
+  border-block-end: 1px solid GrayText;
+}
+
+.reader-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 1.4rem;
+}
+
+.reader-header a {
+  color: LinkText;
+  text-underline-offset: .2em;
+}
+
+.reader-header h1 {
+  margin-block: 1.4rem .4rem;
+  font-size: clamp(1.9rem, 6vw, 3rem);
+  line-height: 1.25;
+}
+
+.reader-header p { margin: 0; }
+
+pre {
+  margin-block: 1.8rem;
+  font: 1.1rem / 1.85 "Noto Serif CJK TC", "PingFang TC", "Microsoft JhengHei", serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

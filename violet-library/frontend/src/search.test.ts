@@ -8,7 +8,7 @@ import base from '../public/data/catalog.json';
 import supplementalRecords from '../public/data/multilingual.json';
 import { appendVectors } from './passages';
 import { interpretQuery } from './query-intent';
-import { availableLanguages } from './languages';
+import { libraryBookLanguages } from './languages';
 
 const supplement = supplementalRecords as Book[];
 
@@ -49,7 +49,6 @@ describe('browser ranking', () => {
       ['introduction to python programming', 'en', 'openstax-introduction-python-programming'],
       ['principles of finance', 'en', 'openstax-principles-finance'],
       ['introduction to philosophy', 'en', 'openstax-introduction-philosophy'],
-      ['introducción a la estadística', 'es', 'openstax-intro-estadistica-es'],
       ['天工开物', 'zh', 'gutenberg-25273'],
       ['प्रेमाश्रम', 'hi', 'wikisource-hi-premashram'],
     ]) {
@@ -219,7 +218,25 @@ describe('browser ranking', () => {
       .map(hit => hit.book.id)).toEqual(['hi']);
     expect(rankKeywordBooks('Farming farmers', index, 'hi').map(hit => hit.book.id)).toEqual(['hi']);
     expect(rankKeywordBooks('Farming', index, 'zh')).toEqual([]);
-    expect(availableLanguages([...base, ...supplement])).toEqual(expect.arrayContaining(['en', 'zh', 'hi']));
+  });
+
+  it('limits all-language results to the three book collections before scoring', () => {
+    const books = [
+      { ...book('french', 'Histoire', 'French record'), languages: ['fra'] },
+      { ...book('undated-language', 'Unknown language', 'No assigned language'), languages: [] },
+      { ...book('chinese', '東京夢華錄', '宋代城市生活'), languages: ['zho', 'zh-Hans', 'fre'] },
+      { ...book('hindi', 'गोदान', 'A Hindi novel'), languages: ['hin-IN'] },
+      book('english', 'New York history', 'An English record'),
+    ];
+    const index = buildSearchIndex(books, false);
+    const query = new Float32Array([1, 0]);
+    const vectors = new Float32Array([1, 0, 1, 0, 0.8, 0.6, 0.6, 0.8, 0.5, 0.5]);
+    expect(libraryBookLanguages(books[2])).toEqual(['zh']);
+    expect(rankBooks('Historical books', query, vectors, index, 'semantic')
+      .map(hit => hit.book.id)).toEqual(['chinese', 'english', 'hindi']);
+    expect(rankBooks('Historical books', query, vectors, index, 'semantic', 0, 'hi')
+      .map(hit => hit.book.id)).toEqual(['hindi']);
+    expect(hasEligibleBooks('Historical books', index, 'fr')).toBe(false);
   });
 
   it('shows only one copy of a repeated title and rejects mismatched vectors', () => {
@@ -234,7 +251,7 @@ describe('browser ranking', () => {
       'semantic')).toThrow('different dimensions');
   });
 
-  it('offers a clearly separate keyword preview when a model cannot load', () => {
+  it('maintains the keyword baseline for offline evaluation', () => {
     const index = buildSearchIndex([book('a', 'Ocean science', 'marine biology'),
       book('b', 'AI for business', 'A guide for managers')]);
     expect(rankKeywordBooks('I study business and need AI without coding', index)

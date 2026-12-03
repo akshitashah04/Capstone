@@ -79,4 +79,7 @@ jobs:
           grep -i -m 1 "END OF THIS PROJECT GUTENBERG EBOOK CASSELL'S VEGETARIAN COOKERY" cassells.html
           curl --fail --silent --show-error --retry 3 --retry-all-errors "$demo/reading/practical-vegetarian-cookery/69812-h.htm" -o practical.html
           grep -i -m 1 'END OF THE PROJECT GUTENBERG EBOOK PRACTICAL VEGETARIAN COOKERY' practical.html
+          curl --fail --silent --show-error --retry 3 --retry-all-errors "$demo/reading/chinese/24137.html" -o chinese-reader.html
+          grep -F '<html lang="zh">' chinese-reader.html
+          grep -F '東京夢華錄' chinese-reader.html
           node -e 'const m=require("./violet-data.json"); if (!m.catalog_sha256 || m.catalog_sha256 !== process.env.CATALOG_SHA) process.exit(1)'

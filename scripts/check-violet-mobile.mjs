@@ -38,6 +38,8 @@ try {
   const filters = mobile.getByRole('group', { name: 'Filter books' });
   await expect(filters.getByLabel('Published since')).toBeVisible();
   await expect(filters.getByLabel('Book language')).toBeVisible();
+  assert.deepEqual(await mobile.locator('#language option').evaluateAll(options => options.map(option => option.value)),
+    ['', 'en', 'zh', 'hi']);
   await filters.getByLabel('Direct full text only').check();
   await mobile.getByRole('button', { name: 'Find books' }).click();
   const first = mobile.locator('#results-list .book-card').first();
@@ -69,6 +71,29 @@ try {
   await expect(mobile).toHaveURL(/\/reading\/(cassells|practical)-vegetarian-cookery\//);
   await expect(mobile.locator('body')).toContainText(/END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK/i);
   console.log(`Mobile WebKit returned and opened ${title} for “Veg food”.`);
+  await mobile.goto(site);
+  await expect(mobile.locator('[data-library-count="zh"]')).toHaveText(/^[1-9]\d+ books$/u);
+  const chineseShelf = mobile.getByRole('button', { name: /中文 Chinese/ });
+  await chineseShelf.click();
+  await expect(mobile.locator('#language')).toHaveValue('zh');
+  await expect(chineseShelf).toHaveAttribute('aria-pressed', 'true');
+  await mobile.getByRole('button', { name: '古代城市生活' }).click();
+  const cityBook = mobile.locator('.book-card').filter({ has: mobile.getByRole('heading', { name: '東京夢華錄' }) });
+  await expect(cityBook).toBeVisible({ timeout: 150_000 });
+  await expect(mobile.locator('#results-subtitle')).toContainText('Chinese');
+  assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'The app overflows the phone viewport.');
+  await cityBook.getByRole('link', { name: /Read online/i }).click();
+  await expect(mobile).toHaveURL(/\/reading\/chinese\/24137\.html$/);
+  await expect(mobile.getByRole('heading', { name: '東京夢華錄' })).toBeVisible();
+  await expect(mobile.locator('pre')).toContainText('Project Gutenberg');
+  console.log('Mobile WebKit found 東京夢華錄 by topic and opened its Chinese reading edition.');
+
+  await mobile.goto(site);
+  await mobile.getByRole('button', { name: 'ग्रामीण जीवन के उपन्यास' }).click();
+  await expect(mobile.locator('#results-model')).toContainText('E5 small · Semantic search');
+  await expect(mobile.locator('#results-subtitle')).toContainText('Hindi', { timeout: 150_000 });
+  await expect(mobile.locator('#results-list')).toContainText(/गोदान|प्रेमाश्रम/);
+  console.log('Mobile WebKit found Hindi fiction for a natural-language Hindi search.');
 } finally {
   try {
     await browser?.close();

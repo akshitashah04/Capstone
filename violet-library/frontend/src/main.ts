@@ -9,7 +9,7 @@ import { cleanDescription } from './book-text';
 import { citationText, loadReadingList, readingListRis, storeReadingList } from './reading-list';
 import { bookAccess } from './book-access';
 import { interpretQuery } from './query-intent';
-import { availableLanguages, bookLanguages, languageName } from './languages';
+import { languageCode, languageName, LIBRARY_LANGUAGES, libraryBookLanguages } from './languages';
 import { createFeedbackWidget } from './feedback/widget';
 import { fetchGoogleBooks } from './google-search';
 import type { GoogleBook } from './google-books';
@@ -51,6 +51,8 @@ const more = byId<HTMLButtonElement>('more-button');
 const listFeedback = byId<HTMLDivElement>('list-feedback');
 const voice = byId<HTMLButtonElement>('voice-button');
 const params = new URLSearchParams(window.location.search);
+const shelves = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-shelf-language]'));
+const exampleSearches = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-query]'));
 const compactSearch = needsCompactModel(navigator);
 const modelInactivityMs = 60_000;
 
@@ -110,20 +112,28 @@ function setBusy(busy: boolean): void {
   languageSelect.disabled = busy;
   fullTextOnly.disabled = busy;
   publishedSince.disabled = busy;
+  for (const shelf of shelves) shelf.disabled = busy;
+  for (const example of exampleSearches) example.disabled = busy;
   form.setAttribute('aria-busy', String(busy));
   submit.querySelector('span')!.textContent = busy ? 'Searching…' : 'Find books';
 }
 
 function setCatalog(loaded: Catalog): Catalog {
   catalog = loaded;
-  badge.textContent = `${loaded.books.length.toLocaleString()} open-access books`;
-  if (languageSelect.options.length === 1) {
-    for (const code of availableLanguages(loaded.books)) {
-      languageSelect.add(new Option(languageName(code), code));
-    }
-    const initialLanguage = params.get('lang');
-    if (initialLanguage && Array.from(languageSelect.options).some(option => option.value === initialLanguage)) {
-      languageSelect.value = initialLanguage;
+  const totals = { en: 0, zh: 0, hi: 0 };
+  let count = 0;
+  for (const book of loaded.books) {
+    const languages = libraryBookLanguages(book);
+    if (languages.length) count += 1;
+    for (const language of languages) totals[language] += 1;
+  }
+  badge.textContent = `${count.toLocaleString()} open-access books`;
+  for (const language of LIBRARY_LANGUAGES) {
+    const total = totals[language];
+    const label = document.querySelector<HTMLElement>(`[data-library-count="${language}"]`);
+    if (label) {
+      label.textContent = `${total.toLocaleString()} ${total === 1 ? 'book' : 'books'}`;
+      label.hidden = false;
     }
   }
   renderReadingList();
@@ -324,7 +334,7 @@ function renderCard(hit: SearchHit): HTMLElement {
   title.textContent = hit.book.title;
   const meta = document.createElement('p');
   meta.className = 'book-meta';
-  const languages = bookLanguages(hit.book);
+  const languages = libraryBookLanguages(hit.book);
   if (hit.book.aliases && languages.length === 1) title.lang = languages[0];
   meta.textContent = [hit.book.authors.slice(0, 2).join(', ') || hit.book.publisher || 'Author not listed',
     hit.book.year, hit.book.format, languages.map(languageName).join(', ')].filter(Boolean).join(' · ');
@@ -423,13 +433,13 @@ function renderHits(): void {
 }
 
 async function searchGoogle(text: string, model: ModelKey): Promise<void> {
-  activeLanguage = languageSelect.value;
-  activeFullText = fullTextOnly.checked;
-  activeYear = Number(publishedSince.value);
   const { books, searchToken } = await fetchGoogleBooks(text, activeLanguage);
   googleSearchToken = searchToken;
-  const eligible = books.filter(book => (!activeYear || (book.year !== null && book.year >= activeYear)) &&
-    (!activeFullText || book.access === 'web'));
+  const eligible = books.filter(book => {
+    const languages = libraryBookLanguages(book);
+    return (activeLanguage ? languages.some(language => language === activeLanguage) : languages.length > 0) &&
+      (!activeYear || (book.year !== null && book.year >= activeYear)) && (!activeFullText || book.access === 'web');
+  });
   originalGoogleHits = eligible.slice(0, 15).map((book, index) => ({
     book, rank: index + 1, relevance: 0, semanticSimilarity: 0,
   }));
@@ -439,8 +449,8 @@ async function searchGoogle(text: string, model: ModelKey): Promise<void> {
       manifest: { books: 0 } };
     setStatus(`Comparing ${described.length} Google eBooks with ${MODELS[model].label}…`);
     const { vector, supplement } = await embed(interpretQuery(text).embeddingText, model, source, false);
-    ourGoogleHits = rankBooks(text, vector, supplement, buildSearchIndex(described),
-      'hybrid', 1, activeLanguage, activeFullText, activeYear, 15);
+    ourGoogleHits = rankBooks(text, vector, supplement, buildSearchIndex(described, false),
+      'semantic', 0, activeLanguage, activeFullText, activeYear, 15);
   } else ourGoogleHits = [];
   googleView = 'ours';
   ourOrder.setAttribute('aria-pressed', 'true');
@@ -475,6 +485,9 @@ async function search(): Promise<void> {
   activeSource = googleSelected ? 'google' : 'catalog';
   activeQuery = text;
   activeModel = model;
+  activeLanguage = languageSelect.value;
+  activeFullText = fullTextOnly.checked;
+  activeYear = Number(publishedSince.value);
   subtitle.textContent = '';
   scoreHelp.hidden = true;
   scoreHelp.open = false;
@@ -491,32 +504,24 @@ async function search(): Promise<void> {
     : `Preparing ${MODELS[model].label}. First use may download about ${MODELS[model].downloadMb} MB.`);
   modelLabel.textContent = googleSelected ? 'Google Books · Live search' : `${MODELS[model].label} · Semantic search`;
   results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const url = new URL(window.location.href);
+  url.searchParams.set('q', text);
+  url.searchParams.set('model', googleSelected ? 'google-books' : model);
+  url.searchParams.set('mode', googleSelected ? 'google-reranked' : 'semantic');
+  if (activeLanguage) url.searchParams.set('lang', activeLanguage);
+  else url.searchParams.delete('lang');
+  if (activeFullText) url.searchParams.set('access', 'full');
+  else url.searchParams.delete('access');
+  if (activeYear) url.searchParams.set('year', String(activeYear));
+  else url.searchParams.delete('year');
+  history.replaceState(null, '', url);
   try {
     if (googleSelected) {
-      const url = new URL(window.location.href);
-      url.searchParams.set('q', text);
-      url.searchParams.set('model', 'google-books');
-      url.searchParams.set('mode', 'google-reranked');
-      history.replaceState(null, '', url);
       await searchGoogle(text, model);
       return;
     }
     catalog ??= setCatalog(await loadCatalog());
-    activeLanguage = languageSelect.value;
-    activeFullText = fullTextOnly.checked;
-    activeYear = Number(publishedSince.value);
     searchIndex ??= buildSearchIndex(catalog.books, false);
-    const url = new URL(window.location.href);
-    url.searchParams.set('q', text);
-    url.searchParams.set('model', model);
-    url.searchParams.set('mode', 'semantic');
-    if (activeLanguage) url.searchParams.set('lang', activeLanguage);
-    else url.searchParams.delete('lang');
-    if (activeFullText) url.searchParams.set('access', 'full');
-    else url.searchParams.delete('access');
-    if (activeYear) url.searchParams.set('year', String(activeYear));
-    else url.searchParams.delete('year');
-    history.replaceState(null, '', url);
     if (!hasEligibleBooks(text, searchIndex, activeLanguage, activeFullText, activeYear)) {
       modelLabel.textContent = 'Catalog coverage';
       renderHits();
@@ -584,16 +589,31 @@ more.addEventListener('click', () => {
   renderHits();
   more.hidden = true;
 });
-document.querySelectorAll<HTMLButtonElement>('[data-query]').forEach(button => {
+function updateShelves(): void {
+  for (const shelf of shelves) shelf.setAttribute('aria-pressed', String(shelf.dataset.shelfLanguage === languageSelect.value));
+}
+
+languageSelect.addEventListener('change', updateShelves);
+for (const shelf of shelves) {
+  shelf.addEventListener('click', () => {
+    languageSelect.value = shelf.getAttribute('aria-pressed') === 'true' ? '' : shelf.dataset.shelfLanguage ?? '';
+    updateShelves();
+    query.focus();
+  });
+}
+
+for (const button of exampleSearches) {
   button.addEventListener('click', () => {
-    if (button.dataset.language && Array.from(languageSelect.options).some(option => option.value === button.dataset.language)) {
-      languageSelect.value = button.dataset.language;
-    }
+    languageSelect.value = button.dataset.language ?? '';
+    if (modelSelect.value === 'google-books') modelSelect.value = selectSearchModel(null, compactSearch);
+    publishedSince.value = '';
+    fullTextOnly.checked = false;
+    updateShelves();
     query.value = button.dataset.query ?? '';
     query.dispatchEvent(new Event('input'));
     form.requestSubmit();
   });
-});
+}
 
 interface SpeechResultEvent { results: ArrayLike<ArrayLike<{ transcript: string }>>; }
 interface SpeechRecognizer {
@@ -630,6 +650,9 @@ void loadCatalog().then(setCatalog).catch(() => {
   badge.textContent = 'Collection unavailable. Search to retry.';
 });
 
+const initialLanguage = languageCode(params.get('lang') ?? '');
+languageSelect.value = LIBRARY_LANGUAGES.find(language => language === initialLanguage) ?? '';
+updateShelves();
 fullTextOnly.checked = params.get('access') === 'full';
 const initialYear = params.get('year');
 if (initialYear && Array.from(publishedSince.options).some(option => option.value === initialYear)) {

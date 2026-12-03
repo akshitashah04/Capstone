@@ -12,7 +12,7 @@ Hosted private review copy: https://nyu-library-next-capstone.sound-park-7168.ch
 
 [Violet Library](https://akshitashah04.github.io/Capstone/libraries/) is a separate book discovery demo with multilingual semantic search and a book-language filter. See [its source and setup instructions](violet-library/README.md).
 
-The [Google Books integration branch](violet-library/Documentation/Google-Books/README.md) adds a separate live search method and comparison of the team's ranking with Google's original order. Books API is enabled and a Books-only key has been created in the dedicated Google Cloud project; the existing feedback Site owner must add it as a remote secret and deploy the service before release.
+The [Google Books integration](violet-library/Documentation/Google-Books/README.md) offers a live free eBook search method in Violet Library. The default order uses semantic relevance, and readers can also compare Google's original order. The feedback Site uses the existing server-side Google Books connection from NYU Library Next.
 
 Owner release instructions are in the [Google Books handoff](violet-library/Documentation/Google-Books/HANDOFF.md), also available as a [PDF](violet-library/Documentation/Google-Books/HANDOFF.pdf).
 

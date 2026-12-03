@@ -1,7 +1,7 @@
 :root {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   color: #25212b;
-  background: #f8f6fa;
+  background: #f7f5fa;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -40,13 +40,32 @@ a { color: inherit; }
 .header-nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
 #search-title, #search-filters, #results, #reading-list-title, #how-it-works { scroll-margin-top: 86px; }
 
-.hero { padding-block: 44px 47px; background: linear-gradient(115deg, #330662, #57068c); color: #fff; }
+.hero {
+  padding-block: 48px 52px;
+  background: radial-gradient(ellipse at 90% 0%, #643084 0%, transparent 56%), linear-gradient(112deg, #251134, #391751 64%, #50246c);
+  color: #fff;
+}
+.hero-inner { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 68px); align-items: center; }
 h1, h2, h3, p { overflow-wrap: break-word; }
-h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(36px, 5vw, 60px); font-weight: 500; letter-spacing: -.04em; line-height: 1.08; }
-.hero-subtitle { max-width: 670px; margin: 13px 0 0; color: #f1e6f7; font-size: 17px; line-height: 1.5; }
+h1 { margin: 0; max-width: 16ch; font-family: Georgia, "Times New Roman", serif; font-size: clamp(36px, 5.5vw, 72px); font-weight: 500; letter-spacing: -.04em; line-height: 1.02; }
+h1 em { color: #e7c9fb; font-weight: inherit; }
+.hero-subtitle { max-width: 47ch; margin: 17px 0 0; color: #f1e6f7; font-size: 17px; line-height: 1.55; }
+.language-shelf { align-self: center; min-width: 0; padding: 18px; border: 1px solid #fff4; border-radius: 15px; background: #fff1; }
+.language-shelf h2 { font-size: 14px; color: #f4e9fc; margin: 0 0 11px 3px; letter-spacing: 0; }
+.language-shelf-list { display: grid; gap: 6px; }
+.language-shelf-button {
+  display: flex; gap: 6px 12px; justify-content: space-between; align-items: center; min-height: 47px; min-width: 0;
+  padding: 8px 12px; border: 1px solid #fff2; border-radius: 8px; background: #25113445;
+  color: #fff; text-align: left;
+}
+.language-shelf-button:hover { background: #fff3; }
+.language-shelf-button[aria-pressed="true"] { background: #f1e0fb; color: #301049; }
+.language-shelf-button strong { line-height: 1.25; font-size: 16px; }
+.language-translation { margin-left: 3px; font-size: 12px; font-weight: 500; }
+.language-shelf-button [data-library-count] { font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .library-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 29%); align-items: start; gap: 22px; padding-block: 28px 40px; }
-.search-panel, .reading-list-section { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.search-panel, .reading-list-section { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 20px #38244c06; }
 .search-panel { padding: 24px 25px 21px; }
 .search-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 21px; }
 h2 { margin: 0; font-size: clamp(23px, 2.7vw, 30px); font-weight: 720; letter-spacing: -.025em; line-height: 1.2; }
@@ -145,6 +164,14 @@ h2 { margin: 0; font-size: clamp(23px, 2.7vw, 30px); font-weight: 720; letter-sp
   .library-workspace { grid-template-columns: minmax(0, 1fr); }
 }
 
+@media (max-width: 700px) {
+  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .language-shelf-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .language-shelf-button { flex-direction: column; align-items: start; padding: 8px; }
+  .language-shelf-button strong { display: grid; }
+  .language-translation { margin-left: 0; }
+}
+
 @media (max-width: 600px) {
   .container { width: min(100% - 28px, 1120px); }
   .header-inner { min-height: 63px; }
@@ -153,7 +180,8 @@ h2 { margin: 0; font-size: clamp(23px, 2.7vw, 30px); font-weight: 720; letter-sp
   .brand-mark { width: 36px; height: 36px; }
   .brand-name { font-size: 18px; }
   .brand-name small { font-size: 10px; }
-  .hero { padding-block: 29px 31px; }
+  .hero { padding-block: 28px 22px; }
+  .language-shelf { padding: 11px; }
   .hero-subtitle { font-size: 15px; }
   .library-workspace { padding-block: 16px 28px; gap: 18px; }
   .search-panel { padding: 20px 15px; }
