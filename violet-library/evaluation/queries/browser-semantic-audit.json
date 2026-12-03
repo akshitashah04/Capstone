@@ -162,5 +162,45 @@
       "wikisource-hi-nirmala"
     ],
     "maxRank": 3
+  },
+  {
+    "id": "forecasting-by-meaning",
+    "split": "holdout",
+    "language": "en",
+    "query": "I need to predict next month's sales from several years of data and account for recurring seasonal patterns.",
+    "relevant": [
+      "forecasting-principles-practice-3e"
+    ],
+    "maxRank": 5
+  },
+  {
+    "id": "chinese-caves-and-geography",
+    "split": "holdout",
+    "language": "zh",
+    "query": "哪本书记录了明代旅行者亲自调查洞穴和河流的经历？",
+    "relevant": [
+      "gutenberg-23876"
+    ],
+    "maxRank": 3
+  },
+  {
+    "id": "english-to-chinese-supernatural-fiction",
+    "split": "holdout",
+    "language": "zh",
+    "query": "I'm looking for a collection of classic Chinese short stories with fox spirits and ghosts, where strange events reveal human faults.",
+    "relevant": [
+      "gutenberg-51828"
+    ],
+    "maxRank": 3
+  },
+  {
+    "id": "hindi-water-conservation",
+    "split": "holdout",
+    "language": "hi",
+    "query": "गाँव पहले बारिश का पानी कैसे जमा करते थे और मिलकर उन जलस्रोतों की देखभाल कैसे करते थे?",
+    "relevant": [
+      "wikisource-hi-talab"
+    ],
+    "maxRank": 3
   }
 ]

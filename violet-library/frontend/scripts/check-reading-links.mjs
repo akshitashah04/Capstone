@@ -8,7 +8,7 @@ const books = [...await read('catalog.json'), ...await read('multilingual.json')
 const ids = ['3907773b-6336-4d2c-9a7b-3b4a377f22a9', 'openstax-us-history',
   'gutenberg-13842', 'gutenberg-64572', 'nyupress-9781479800575', 'nyupress-9781479891672',
   'gutenberg-14594', 'gutenberg-69812', 'wikisource-hi-sevasadan', 'wikisource-hi-pariksha-guru',
-  ...books.filter(book => book.readingPath?.startsWith('reading/chinese/')).map(book => book.id)];
+  ...books.filter(book => /^reading\/(?:chinese|english)\//u.test(book.readingPath ?? '')).map(book => book.id)];
 const vite = await createServer({
   configFile: false, root: new URL('..', import.meta.url).pathname,
   server: { middlewareMode: true, ws: false },
@@ -25,6 +25,9 @@ try {
       if (book.readingPath?.startsWith('reading/chinese/')) {
         assert.match(html, /<html lang="zh">[\s\S]+<pre>[\s\S]+\p{Script=Han}/u);
         assert.match(html, /END OF (?:THIS|THE) PROJECT GUTENBERG/u);
+      } else if (book.readingPath?.startsWith('reading/english/')) {
+        assert.match(html, /<html lang="en">[\s\S]+<pre>[^]*[a-z]/iu);
+        assert.match(html, /end of (?:this|the) project gutenberg|end the small print/iu);
       }
       return `${book.title}: bundled full-text HTML`;
     }

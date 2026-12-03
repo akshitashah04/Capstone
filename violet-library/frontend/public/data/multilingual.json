@@ -2150,5 +2150,1433 @@
     "publisher": "Hindi Wikisource",
     "access": "web",
     "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%AA%E0%A4%B0%E0%A5%80%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%BE_%E0%A4%97%E0%A5%81%E0%A4%B0%E0%A5%81"
+  },
+  {
+    "id": "gutenberg-1342",
+    "title": "Pride and Prejudice",
+    "authors": [
+      "Jane Austen"
+    ],
+    "subjects": [
+      "English literature",
+      "Courtship and social class"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1813,
+    "url": "https://www.gutenberg.org/ebooks/1342",
+    "description": "A witty novel about Elizabeth Bennet and Mr. Darcy that examines marriage, family expectations, first impressions and social standing in Regency England.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/1342",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/1342.html"
+  },
+  {
+    "id": "gutenberg-2701",
+    "title": "Moby Dick; Or, The Whale",
+    "authors": [
+      "Herman Melville"
+    ],
+    "subjects": [
+      "American literature",
+      "Whaling and obsession"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1851,
+    "url": "https://www.gutenberg.org/ebooks/2701",
+    "description": "Narrator Ishmael joins a nineteenth-century whaling voyage led by Captain Ahab, whose pursuit of a white whale becomes an obsession.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/2701",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/2701.html"
+  },
+  {
+    "id": "gutenberg-84",
+    "title": "Frankenstein; Or, The Modern Prometheus",
+    "authors": [
+      "Mary Wollstonecraft Shelley"
+    ],
+    "subjects": [
+      "Gothic fiction",
+      "Creation and scientific responsibility"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1818,
+    "url": "https://www.gutenberg.org/ebooks/84",
+    "description": "A scientist creates a living being and abandons it. The novel examines ambition, loneliness, prejudice and the responsibilities of making new life.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/84",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/84.html"
+  },
+  {
+    "id": "gutenberg-1260",
+    "title": "Jane Eyre: An Autobiography",
+    "authors": [
+      "Charlotte Brontë"
+    ],
+    "subjects": [
+      "English literature",
+      "Women and independence"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1847,
+    "url": "https://www.gutenberg.org/ebooks/1260",
+    "description": "An orphan grows up to become a governess and seeks an independent life. The story explores class, education, love and moral autonomy.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/1260",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/1260.html"
+  },
+  {
+    "id": "gutenberg-768",
+    "title": "Wuthering Heights",
+    "authors": [
+      "Emily Brontë"
+    ],
+    "subjects": [
+      "Gothic literature",
+      "Revenge and inheritance"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1847,
+    "url": "https://www.gutenberg.org/ebooks/768",
+    "description": "Two households on the Yorkshire moors are caught in a cycle of rivalry, desire and revenge that passes from one generation to the next.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/768",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/768.html"
+  },
+  {
+    "id": "gutenberg-514",
+    "title": "Little Women",
+    "authors": [
+      "Louisa May Alcott"
+    ],
+    "subjects": [
+      "American literature",
+      "Family and creative ambition"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1868,
+    "url": "https://www.gutenberg.org/ebooks/514",
+    "description": "The four March sisters grow up during and after the American Civil War, facing choices about work, writing, family and independence.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/514",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/514.html"
+  },
+  {
+    "id": "gutenberg-1661",
+    "title": "The Adventures of Sherlock Holmes",
+    "authors": [
+      "Arthur Conan Doyle"
+    ],
+    "subjects": [
+      "Detective fiction",
+      "Observation and deduction"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1892,
+    "url": "https://www.gutenberg.org/ebooks/1661",
+    "description": "Twelve short mysteries follow Holmes and Watson as they use close observation and reasoning to investigate crimes and unexplained events.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/1661",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/1661.html"
+  },
+  {
+    "id": "gutenberg-64317",
+    "title": "The Great Gatsby",
+    "authors": [
+      "F. Scott Fitzgerald"
+    ],
+    "subjects": [
+      "American literature",
+      "Wealth and the American dream"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1925,
+    "url": "https://www.gutenberg.org/ebooks/64317",
+    "description": "A man reinvents himself in pursuit of wealth and a lost love. The novel examines class, longing and social status in Jazz Age New York.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/64317",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/64317.html"
+  },
+  {
+    "id": "gutenberg-1232",
+    "title": "The Prince",
+    "authors": [
+      "Niccolò Machiavelli"
+    ],
+    "subjects": [
+      "Political philosophy",
+      "Statecraft and power"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1532,
+    "url": "https://www.gutenberg.org/ebooks/1232",
+    "description": "A Renaissance treatise on acquiring and keeping political power, managing allies and rivals, and judging when force or diplomacy will work.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/1232",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/1232.html"
+  },
+  {
+    "id": "gutenberg-1497",
+    "title": "The Republic",
+    "authors": [
+      "Plato"
+    ],
+    "subjects": [
+      "Political philosophy",
+      "Justice and education"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/1497",
+    "description": "A dialogue about what makes a person or city just, the education of rulers, and the difference between knowledge and appearances.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/1497",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/1497.html"
+  },
+  {
+    "id": "gutenberg-2680",
+    "title": "Meditations",
+    "authors": [
+      "Marcus Aurelius"
+    ],
+    "subjects": [
+      "Stoicism",
+      "Ethics and self-discipline"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/2680",
+    "description": "The Roman emperor reflects on duty, mortality, emotional restraint, and responding thoughtfully to events outside one's control.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/2680",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/2680.html"
+  },
+  {
+    "id": "gutenberg-2009",
+    "title": "The Origin of Species by Means of Natural Selection",
+    "authors": [
+      "Charles Darwin"
+    ],
+    "subjects": [
+      "Evolutionary biology",
+      "Natural selection"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1859,
+    "url": "https://www.gutenberg.org/ebooks/2009",
+    "description": "Darwin explains how heritable differences and competition affect survival over generations, drawing on domestication, fossils and geography. This is the sixth English edition.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/2009",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/2009.html"
+  },
+  {
+    "id": "gutenberg-5001",
+    "title": "Relativity: The Special and General Theory",
+    "authors": [
+      "Albert Einstein"
+    ],
+    "subjects": [
+      "Physics",
+      "Space, time and gravitation"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1916,
+    "url": "https://www.gutenberg.org/ebooks/5001",
+    "description": "A short introduction by Einstein to moving clocks, reference frames, the speed of light and the role of gravity in the geometry of spacetime.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/5001",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/5001.html"
+  },
+  {
+    "id": "gutenberg-3300",
+    "title": "An Inquiry into the Nature and Causes of the Wealth of Nations",
+    "authors": [
+      "Adam Smith"
+    ],
+    "subjects": [
+      "Economics",
+      "Labor, trade and markets"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1776,
+    "url": "https://www.gutenberg.org/ebooks/3300",
+    "description": "An early study of economic growth, division of labor, wages, trade, taxation and the role of government in a commercial society.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/3300",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/3300.html"
+  },
+  {
+    "id": "gutenberg-205",
+    "title": "Walden, and On the Duty of Civil Disobedience",
+    "authors": [
+      "Henry David Thoreau"
+    ],
+    "subjects": [
+      "American essays",
+      "Nature and political conscience"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1854,
+    "url": "https://www.gutenberg.org/ebooks/205",
+    "description": "Thoreau reflects on simple living and close observation of nature at Walden Pond. The companion essay considers conscience and resistance to unjust laws.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/205",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/205.html"
+  },
+  {
+    "id": "gutenberg-408",
+    "title": "The Souls of Black Folk",
+    "authors": [
+      "W. E. B. Du Bois"
+    ],
+    "subjects": [
+      "African American studies",
+      "Race, education and Reconstruction"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1903,
+    "url": "https://www.gutenberg.org/ebooks/408",
+    "description": "Essays on the history and social conditions of Black Americans. Du Bois develops the idea of double consciousness and discusses education after emancipation.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/408",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/408.html"
+  },
+  {
+    "id": "gutenberg-23",
+    "title": "Narrative of the Life of Frederick Douglass, an American Slave",
+    "authors": [
+      "Frederick Douglass"
+    ],
+    "subjects": [
+      "American autobiography",
+      "Slavery and abolition"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1845,
+    "url": "https://www.gutenberg.org/ebooks/23",
+    "description": "Douglass describes life under slavery, how he learned to read, and his escape. The account became part of the nineteenth-century abolitionist movement.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/23",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/23.html"
+  },
+  {
+    "id": "gutenberg-1952",
+    "title": "The Yellow Wallpaper",
+    "authors": [
+      "Charlotte Perkins Gilman"
+    ],
+    "subjects": [
+      "American fiction",
+      "Gender and medical authority"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1892,
+    "url": "https://www.gutenberg.org/ebooks/1952",
+    "description": "A narrator confined to a room under a prescribed rest cure becomes preoccupied with its wallpaper. The story examines control, isolation and autonomy.",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/1952",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "readingPath": "reading/english/1952.html"
+  },
+  {
+    "id": "think-python-2e",
+    "title": "Think Python, 2nd Edition",
+    "authors": [
+      "Allen B. Downey"
+    ],
+    "subjects": [
+      "Programming",
+      "Python",
+      "Algorithms"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 2015,
+    "url": "https://greenteapress.com/thinkpython2/html/index.html",
+    "description": "A first programming course that uses Python to teach functions, loops, data structures, recursion and debugging through examples and exercises.",
+    "sourceUrl": "https://greenteapress.com/wp/think-python-2e/",
+    "access": "web",
+    "publisher": "Green Tea Press",
+    "format": "Textbook"
+  },
+  {
+    "id": "python-for-everybody",
+    "title": "Python for Everybody",
+    "authors": [
+      "Charles R. Severance"
+    ],
+    "subjects": [
+      "Programming",
+      "Python",
+      "Data processing"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 2016,
+    "url": "https://www.py4e.com/html3/",
+    "description": "An introduction to programming that uses Python to read files, process data, retrieve information from the web, and work with databases.",
+    "sourceUrl": "https://www.py4e.com/book",
+    "access": "web",
+    "publisher": "Python for Everybody",
+    "format": "Textbook"
+  },
+  {
+    "id": "discrete-math-open-3e",
+    "title": "Discrete Mathematics: An Open Introduction, 3rd Edition",
+    "authors": [
+      "Oscar Levin"
+    ],
+    "subjects": [
+      "Discrete mathematics",
+      "Proofs",
+      "Graph theory"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 2019,
+    "url": "https://discrete.openmathbooks.org/dmoi3/dmoi.html",
+    "description": "An undergraduate textbook with interactive exercises on logic, proofs, sets, counting, sequences, and networks represented as graphs.",
+    "sourceUrl": "https://discrete.openmathbooks.org/",
+    "access": "web",
+    "publisher": "Open Math Books",
+    "format": "Textbook"
+  },
+  {
+    "id": "ostep",
+    "title": "Operating Systems: Three Easy Pieces",
+    "authors": [
+      "Remzi H. Arpaci-Dusseau",
+      "Andrea C. Arpaci-Dusseau"
+    ],
+    "subjects": [
+      "Computer science",
+      "Operating systems",
+      "Systems programming"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": null,
+    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+    "description": "A textbook organized around virtualization, concurrency and persistence. Chapters explain how computers schedule processes, manage memory and store files.",
+    "sourceUrl": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+    "access": "web",
+    "publisher": "University of Wisconsin–Madison",
+    "format": "Textbook"
+  },
+  {
+    "id": "r-for-data-science-2e",
+    "title": "R for Data Science, 2nd Edition",
+    "authors": [
+      "Hadley Wickham",
+      "Mine Çetinkaya-Rundel",
+      "Garrett Grolemund"
+    ],
+    "subjects": [
+      "Data science",
+      "R programming",
+      "Data visualization"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 2023,
+    "url": "https://r4ds.hadley.nz/",
+    "description": "A hands-on guide to importing, tidying, transforming and visualizing data with R, with chapters on communicating results and reproducible analysis.",
+    "sourceUrl": "https://r4ds.hadley.nz/",
+    "access": "web",
+    "publisher": "O’Reilly Media",
+    "format": "Textbook"
+  },
+  {
+    "id": "forecasting-principles-practice-3e",
+    "title": "Forecasting: Principles and Practice, 3rd Edition",
+    "authors": [
+      "Rob J. Hyndman",
+      "George Athanasopoulos"
+    ],
+    "subjects": [
+      "Statistics",
+      "Time series",
+      "Forecasting"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 2021,
+    "url": "https://otexts.com/fpp3/",
+    "description": "A practical textbook on predicting future observations from data collected over time, including seasonal patterns, prediction intervals, exponential smoothing and ARIMA.",
+    "sourceUrl": "https://otexts.com/fpp3/",
+    "access": "web",
+    "publisher": "OTexts",
+    "format": "Textbook"
+  },
+  {
+    "id": "turing-way",
+    "title": "The Turing Way",
+    "authors": [
+      "The Turing Way Community"
+    ],
+    "subjects": [
+      "Research methods",
+      "Reproducibility",
+      "Open science"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": null,
+    "url": "https://book.the-turing-way.org/",
+    "description": "A collaborative handbook for reproducible and ethical data science. It covers version control, research documentation, collaboration and sharing data and code.",
+    "sourceUrl": "https://book.the-turing-way.org/",
+    "access": "web",
+    "publisher": "The Turing Way",
+    "format": "Handbook"
+  },
+  {
+    "id": "grinstead-snell-probability",
+    "title": "Introduction to Probability",
+    "authors": [
+      "Charles M. Grinstead",
+      "J. Laurie Snell"
+    ],
+    "subjects": [
+      "Mathematics",
+      "Probability theory",
+      "Markov chains"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": 1997,
+    "url": "https://math.dartmouth.edu/~prob/prob/prob.pdf",
+    "description": "An undergraduate introduction to counting, conditional probability, discrete and continuous distributions, laws of large numbers and random processes.",
+    "sourceUrl": "https://math.dartmouth.edu/~prob/prob/",
+    "access": "pdf",
+    "publisher": "Dartmouth College",
+    "format": "Textbook"
+  },
+  {
+    "id": "hefferon-linear-algebra",
+    "title": "Linear Algebra",
+    "authors": [
+      "Jim Hefferon"
+    ],
+    "subjects": [
+      "Mathematics",
+      "Linear algebra",
+      "Vector spaces"
+    ],
+    "languages": [
+      "eng"
+    ],
+    "year": null,
+    "url": "https://jheffero.w3.uvm.edu/linearalgebra/book.pdf",
+    "description": "A textbook with exercises and solutions on systems of equations, vector spaces, linear maps, matrices, determinants and eigenvalues.",
+    "sourceUrl": "https://hefferon.net/linearalgebra/",
+    "access": "pdf",
+    "publisher": "Jim Hefferon",
+    "format": "Textbook"
+  },
+  {
+    "id": "gutenberg-51828",
+    "title": "聊齋志異",
+    "authors": [
+      "蒲松齡"
+    ],
+    "subjects": [
+      "志怪小说",
+      "清代文学",
+      "Supernatural short stories"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/51828",
+    "description": "蒲松龄的文言短篇小说集，借狐仙、幽灵和奇遇描写人情世态，也讽刺科举与官场。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/51828",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "聊斋志异",
+      "Strange Tales from a Chinese Studio"
+    ],
+    "readingPath": "reading/chinese/51828.html"
+  },
+  {
+    "id": "gutenberg-24239",
+    "title": "醒世恆言",
+    "authors": [
+      "馮夢龍"
+    ],
+    "subjects": [
+      "明代白话小说",
+      "家庭与婚姻",
+      "Ming vernacular stories"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/24239",
+    "description": "明代白话短篇小说集，从夫妻、亲友和商旅的遭遇写起，呈现民间生活与社会伦理。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/24239",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "醒世恒言",
+      "Stories to Awaken the World"
+    ],
+    "readingPath": "reading/chinese/24239.html"
+  },
+  {
+    "id": "gutenberg-24141",
+    "title": "警世通言",
+    "authors": [
+      "馮夢龍"
+    ],
+    "subjects": [
+      "明代白话小说",
+      "友谊与信义",
+      "Ming short fiction"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/24141",
+    "description": "这部明代话本集收录俞伯牙与钟子期、杜十娘等故事，探讨知音、承诺与人情。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/24141",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "Stories to Caution the World"
+    ],
+    "readingPath": "reading/chinese/24141.html"
+  },
+  {
+    "id": "gutenberg-27582",
+    "title": "喻世明言",
+    "authors": [
+      "馮夢龍"
+    ],
+    "subjects": [
+      "明代白话小说",
+      "城市民间生活",
+      "Ming vernacular literature"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/27582",
+    "description": "明代白话话本集，以市井、商旅、婚姻和司法故事描写普通人的选择与处境。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/27582",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "Stories to Enlighten the World"
+    ],
+    "readingPath": "reading/chinese/27582.html"
+  },
+  {
+    "id": "gutenberg-26729",
+    "title": "二刻拍案驚奇",
+    "authors": [
+      "凌濛初"
+    ],
+    "subjects": [
+      "明代白话小说",
+      "商业社会",
+      "Vernacular fiction and trade"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/26729",
+    "description": "这部明代短篇小说集从贸易、钱财、诉讼和偶遇写起，展现市井生活及命运起伏。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/26729",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "二刻拍案惊奇",
+      "Slapping the Table in Amazement, Second Collection"
+    ],
+    "readingPath": "reading/chinese/26729.html"
+  },
+  {
+    "id": "gutenberg-25225",
+    "title": "古文觀止",
+    "authors": [
+      "吳楚材",
+      "吳調侯"
+    ],
+    "subjects": [
+      "中国古典散文",
+      "古文选本",
+      "Classical Chinese prose"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/25225",
+    "description": "这部古文选本收录先秦至明代的奏议、书信、游记、序跋与史传篇章，适合学习古典散文。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/25225",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "古文观止",
+      "Guwen Guanzhi"
+    ],
+    "readingPath": "reading/chinese/25225.html"
+  },
+  {
+    "id": "gutenberg-23873",
+    "title": "詩經",
+    "authors": [
+      "佚名"
+    ],
+    "subjects": [
+      "先秦诗歌",
+      "民歌与礼乐",
+      "Early Chinese poetry"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/23873",
+    "description": "中国早期诗歌总集，收录各地民歌、朝廷雅诗和祭祀颂歌，描写劳动、婚恋与礼仪。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/23873",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "诗经",
+      "Book of Songs",
+      "Classic of Poetry"
+    ],
+    "readingPath": "reading/chinese/23873.html"
+  },
+  {
+    "id": "gutenberg-54784",
+    "title": "大唐三藏取經詩話",
+    "authors": [
+      "佚名"
+    ],
+    "subjects": [
+      "佛教取经故事",
+      "早期小说",
+      "Buddhist pilgrimage narrative"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/54784",
+    "description": "讲述三藏法师西行求取佛经的早期故事，将诗与叙事结合，并描写猴行者同行的经历。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/54784",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "大唐三藏取经诗话",
+      "Poetic Tale of Tripitaka's Pilgrimage"
+    ],
+    "readingPath": "reading/chinese/54784.html"
+  },
+  {
+    "id": "gutenberg-24178",
+    "title": "孟子",
+    "authors": [
+      "孟軻及其弟子"
+    ],
+    "subjects": [
+      "儒家哲学",
+      "仁政与性善",
+      "Confucian political ethics"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/24178",
+    "description": "儒家经典，记录孟子与诸侯、弟子等人的对话，讨论仁政、人的善性与道德修养。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/24178",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "孟子譯解",
+      "孟子译解",
+      "Mencius"
+    ],
+    "readingPath": "reading/chinese/24178.html"
+  },
+  {
+    "id": "gutenberg-25360",
+    "title": "孟子字義疏證",
+    "authors": [
+      "戴震"
+    ],
+    "subjects": [
+      "清代哲学",
+      "义理与人情",
+      "Qing philosophical commentary"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/25360",
+    "description": "清代学者戴震考察孟子用词的含义，从语言和文本出发辨析理、欲、情与道德判断。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/25360",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "孟子字义疏证",
+      "Evidential Commentary on the Meaning of Terms in the Mencius"
+    ],
+    "readingPath": "reading/chinese/25360.html"
+  },
+  {
+    "id": "gutenberg-24240",
+    "title": "墨子",
+    "authors": [
+      "墨翟及其弟子"
+    ],
+    "subjects": [
+      "墨家哲学",
+      "兼爱与非攻",
+      "Impartial care and opposition to aggression"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/24240",
+    "description": "墨家典籍，讨论如何平等关爱他人、反对侵略战争，以及节用、任贤和社会秩序。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/24240",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "Mozi",
+      "Mohist writings"
+    ],
+    "readingPath": "reading/chinese/24240.html"
+  },
+  {
+    "id": "gutenberg-25314",
+    "title": "荀子集解",
+    "authors": [
+      "王先謙"
+    ],
+    "subjects": [
+      "儒家哲学",
+      "礼法与教化",
+      "Education and ritual in Chinese philosophy"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/25314",
+    "description": "王先谦汇集历代注释解读荀子，涉及后天学习、礼法、政治秩序和人的欲望。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/25314",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "荀子集解",
+      "Collected Commentaries on Xunzi"
+    ],
+    "readingPath": "reading/chinese/25314.html"
+  },
+  {
+    "id": "gutenberg-24048",
+    "title": "禮記",
+    "authors": [
+      "佚名"
+    ],
+    "subjects": [
+      "儒家经典",
+      "古代礼制与教育",
+      "Chinese ritual and education"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/24048",
+    "description": "汇集古代礼仪与制度论述，包括冠婚丧祭、家庭伦理、礼乐与教育。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/24048",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "礼记",
+      "Book of Rites"
+    ],
+    "readingPath": "reading/chinese/24048.html"
+  },
+  {
+    "id": "gutenberg-25501",
+    "title": "易經",
+    "authors": [
+      "佚名"
+    ],
+    "subjects": [
+      "古典哲学",
+      "卦象与变化",
+      "Chinese philosophy and divination"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/25501",
+    "description": "以六十四卦及卦爻辞讨论变化、处世与判断，也提供研究早期占筮和哲学的材料。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/25501",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "易经",
+      "周易",
+      "I Ching",
+      "Book of Changes"
+    ],
+    "readingPath": "reading/chinese/25501.html"
+  },
+  {
+    "id": "gutenberg-23841",
+    "title": "漢書",
+    "authors": [
+      "班固"
+    ],
+    "subjects": [
+      "汉代历史",
+      "纪传体史书",
+      "Western Han history"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/23841",
+    "description": "纪传体史书，系统记录西汉的帝王、人物、制度、地理和对外关系。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/23841",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "汉书",
+      "Book of Han",
+      "History of the Former Han Dynasty"
+    ],
+    "readingPath": "reading/chinese/23841.html"
+  },
+  {
+    "id": "gutenberg-25606",
+    "title": "三國志",
+    "authors": [
+      "陳壽"
+    ],
+    "subjects": [
+      "魏蜀吴历史",
+      "纪传体史书",
+      "Three Kingdoms dynastic history"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/25606",
+    "description": "以魏、蜀、吴三国人物的传记记录政权兴衰、战争、外交与政治决策。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/25606",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "三国志",
+      "Records of the Three Kingdoms"
+    ],
+    "readingPath": "reading/chinese/25606.html"
+  },
+  {
+    "id": "gutenberg-23911",
+    "title": "國語",
+    "authors": [
+      "傳為左丘明"
+    ],
+    "subjects": [
+      "春秋史",
+      "外交与政治言论",
+      "Ancient Chinese political speeches"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/23911",
+    "description": "记载周、鲁、齐、晋等古代诸国的言论和事件，着重呈现政治辩论、外交与劝谏。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/23911",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "国语",
+      "Discourses of the States"
+    ],
+    "readingPath": "reading/chinese/23911.html"
+  },
+  {
+    "id": "gutenberg-23876",
+    "title": "徐霞客遊記",
+    "authors": [
+      "徐弘祖"
+    ],
+    "subjects": [
+      "明代游记",
+      "洞穴、河流与地貌",
+      "Historical travel and geography"
+    ],
+    "languages": [
+      "zho"
+    ],
+    "year": null,
+    "url": "https://www.gutenberg.org/ebooks/23876",
+    "description": "明代旅行家实地记录山川、河流、洞穴和道路，适合研究旅行史与喀斯特地貌观察。",
+    "sourceUrl": "https://www.gutenberg.org/ebooks/23876",
+    "access": "web",
+    "publisher": "Project Gutenberg",
+    "aliases": [
+      "徐霞客游记",
+      "Travel Diaries of Xu Xiake"
+    ],
+    "readingPath": "reading/chinese/23876.html"
+  },
+  {
+    "id": "wikisource-hi-saptasaroj",
+    "title": "सप्तसरोज",
+    "authors": [
+      "प्रेमचंद"
+    ],
+    "subjects": [
+      "हिंदी कहानी",
+      "ग्रामीण समाज",
+      "न्याय और ईमानदारी"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": 1917,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%B8%E0%A4%AA%E0%A5%8D%E0%A4%A4%E0%A4%B8%E0%A4%B0%E0%A5%8B%E0%A4%9C",
+    "description": "प्रेमचंद की सात कहानियों का संग्रह, जिसमें पंच परमेश्वर, नमक का दारोगा और बड़े घर की बेटी जैसी रचनाएँ हैं। कहानियाँ ग्रामीण जीवन, पारिवारिक संबंध और ईमानदारी के सवाल उठाती हैं।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%B8%E0%A4%AA%E0%A5%8D%E0%A4%A4%E0%A4%B8%E0%A4%B0%E0%A5%8B%E0%A4%9C",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "Saptasaroj",
+      "Seven stories of Premchand"
+    ]
+  },
+  {
+    "id": "wikisource-hi-hindi-sahitya-itihas",
+    "title": "हिन्दी साहित्य का इतिहास",
+    "authors": [
+      "रामचन्द्र शुक्ल"
+    ],
+    "subjects": [
+      "हिंदी साहित्य का इतिहास",
+      "भक्ति काव्य",
+      "रीतिकाल"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": 1929,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80_%E0%A4%B8%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%AF_%E0%A4%95%E0%A4%BE_%E0%A4%87%E0%A4%A4%E0%A4%BF%E0%A4%B9%E0%A4%BE%E0%A4%B8",
+    "description": "हिंदी साहित्य का ऐतिहासिक अध्ययन, जिसमें आदिकाल, भक्तिकाल, रीतिकाल और आधुनिक काल की रचनाओं, प्रवृत्तियों और रचनाकारों का परिचय है।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80_%E0%A4%B8%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%AF_%E0%A4%95%E0%A4%BE_%E0%A4%87%E0%A4%A4%E0%A4%BF%E0%A4%B9%E0%A4%BE%E0%A4%B8",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "हिंदी साहित्य का इतिहास",
+      "History of Hindi Literature"
+    ]
+  },
+  {
+    "id": "wikisource-hi-kamayani",
+    "title": "कामायनी",
+    "authors": [
+      "जयशंकर प्रसाद"
+    ],
+    "subjects": [
+      "हिंदी महाकाव्य",
+      "मिथक",
+      "मन और भावनाएँ"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": 1936,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%95%E0%A4%BE%E0%A4%AE%E0%A4%BE%E0%A4%AF%E0%A4%A8%E0%A5%80",
+    "description": "प्रलय के बाद मनु, श्रद्धा और इड़ा की कथा के माध्यम से भावनाओं, विचार और मानव जीवन की दुविधाओं को समझने वाला आधुनिक हिंदी महाकाव्य।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%95%E0%A4%BE%E0%A4%AE%E0%A4%BE%E0%A4%AF%E0%A4%A8%E0%A5%80",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "Kamayani"
+    ]
+  },
+  {
+    "id": "wikisource-hi-andher-nagari",
+    "title": "अंधेर नगरी",
+    "authors": [
+      "भारतेंदु हरिश्चंद्र"
+    ],
+    "subjects": [
+      "हिंदी नाटक",
+      "व्यंग्य",
+      "मनमाना शासन"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": null,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4%E0%A5%87%E0%A4%82%E0%A4%A6%E0%A5%81-%E0%A4%A8%E0%A4%BE%E0%A4%9F%E0%A4%95%E0%A4%BE%E0%A4%B5%E0%A4%B2%E0%A5%80/%E0%A5%AE%E2%80%93%E0%A4%85%E0%A4%82%E0%A4%A7%E0%A5%87%E0%A4%B0_%E0%A4%A8%E0%A4%97%E0%A4%B0%E0%A5%80",
+    "description": "एक ऐसे नगर पर व्यंग्य जहाँ हर चीज एक दाम पर बिकती है और राजा न्याय के फैसले मनमाने ढंग से करता है।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4%E0%A5%87%E0%A4%82%E0%A4%A6%E0%A5%81-%E0%A4%A8%E0%A4%BE%E0%A4%9F%E0%A4%95%E0%A4%BE%E0%A4%B5%E0%A4%B2%E0%A5%80/%E0%A5%AE%E2%80%93%E0%A4%85%E0%A4%82%E0%A4%A7%E0%A5%87%E0%A4%B0_%E0%A4%A8%E0%A4%97%E0%A4%B0%E0%A5%80",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "अन्धेर नगरी",
+      "Andher Nagari"
+    ]
+  },
+  {
+    "id": "wikisource-hi-panch-phool",
+    "title": "पाँच फूल",
+    "authors": [
+      "प्रेमचंद"
+    ],
+    "subjects": [
+      "हिंदी कहानी",
+      "सामाजिक जीवन",
+      "औपनिवेशिक भारत"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": null,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%AA%E0%A4%BE%E0%A4%81%E0%A4%9A_%E0%A4%AB%E0%A5%82%E0%A4%B2",
+    "description": "पाँच कहानियों का संग्रह। इसमें इस्तीफा, कप्तान साहब और मन्त्र जैसी रचनाएँ नौकरी, सत्ता, रिश्तों और करुणा पर सवाल उठाती हैं।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%AA%E0%A4%BE%E0%A4%81%E0%A4%9A_%E0%A4%AB%E0%A5%82%E0%A4%B2",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "पांच फूल",
+      "Panch Phool"
+    ]
+  },
+  {
+    "id": "wikisource-hi-sahitya-seekar",
+    "title": "साहित्य सीकर",
+    "authors": [
+      "महावीर प्रसाद द्विवेदी"
+    ],
+    "subjects": [
+      "हिंदी निबंध",
+      "भारतीय साहित्य",
+      "प्रकाशन"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": 1929,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%B8%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%AF_%E0%A4%B8%E0%A5%80%E0%A4%95%E0%A4%B0",
+    "description": "हिंदी गद्य के निबंधों का संग्रह, जिसमें साहित्य, पुस्तक प्रकाशन, भाषा, लिपि और संस्कृति से जुड़ी बहसें हैं।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%B8%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%AF_%E0%A4%B8%E0%A5%80%E0%A4%95%E0%A4%B0",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "Sahitya Seekar"
+    ]
+  },
+  {
+    "id": "wikisource-hi-hind-swaraj",
+    "title": "हिन्द स्वराज",
+    "authors": [
+      "मोहनदास करमचंद गांधी"
+    ],
+    "subjects": [
+      "भारतीय स्वाधीनता आंदोलन",
+      "स्वराज",
+      "राजनीतिक विचार"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": null,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6_%E0%A4%B8%E0%A5%8D%E0%A4%B5%E0%A4%B0%E0%A4%BE%E0%A4%9C",
+    "description": "गांधी की रचना का हिंदी अनुवाद, जिसमें पाठक और संपादक के संवाद के जरिए स्वशासन, आधुनिक सभ्यता और अहिंसक प्रतिरोध पर विचार किया गया है।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6_%E0%A4%B8%E0%A5%8D%E0%A4%B5%E0%A4%B0%E0%A4%BE%E0%A4%9C",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "हिंद स्वराज",
+      "Hind Swaraj",
+      "Indian Home Rule"
+    ]
+  },
+  {
+    "id": "wikisource-hi-skandagupta",
+    "title": "स्कंदगुप्त",
+    "authors": [
+      "जयशंकर प्रसाद"
+    ],
+    "subjects": [
+      "हिंदी ऐतिहासिक नाटक",
+      "गुप्त साम्राज्य",
+      "राजनीतिक कर्तव्य"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": 1928,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%B8%E0%A5%8D%E0%A4%95%E0%A4%82%E0%A4%A6%E0%A4%97%E0%A5%81%E0%A4%AA%E0%A5%8D%E0%A4%A4",
+    "description": "ऐतिहासिक नाटक जिसमें गुप्त साम्राज्य, हूणों के आक्रमण और शासन की जिम्मेदारी के बीच स्कंदगुप्त के संघर्ष को दिखाया गया है।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%B8%E0%A5%8D%E0%A4%95%E0%A4%82%E0%A4%A6%E0%A4%97%E0%A5%81%E0%A4%AA%E0%A5%8D%E0%A4%A4",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "स्कन्दगुप्त",
+      "Skandagupta"
+    ]
+  },
+  {
+    "id": "wikisource-hi-akash-deep",
+    "title": "आकाश-दीप",
+    "authors": [
+      "जयशंकर प्रसाद"
+    ],
+    "subjects": [
+      "हिंदी कहानी",
+      "ऐतिहासिक कथा",
+      "मानवीय संबंध"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": 1929,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%86%E0%A4%95%E0%A4%BE%E0%A4%B6-%E0%A4%A6%E0%A5%80%E0%A4%AA",
+    "description": "उन्नीस कहानियों का संग्रह, जिनमें आकाश-दीप, ममता और चूड़ीवाली शामिल हैं। कथाएँ प्रेम, स्मृति, त्याग और सामाजिक संबंधों को अलग-अलग परिस्थितियों में दिखाती हैं।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%86%E0%A4%95%E0%A4%BE%E0%A4%B6-%E0%A4%A6%E0%A5%80%E0%A4%AA",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "आकाश दीप",
+      "Akash Deep"
+    ]
+  },
+  {
+    "id": "wikisource-hi-karmabhoomi",
+    "title": "कर्मभूमि",
+    "authors": [
+      "प्रेमचंद"
+    ],
+    "subjects": [
+      "हिंदी उपन्यास",
+      "किसान आंदोलन",
+      "सामाजिक सुधार"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": 1932,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%95%E0%A4%B0%E0%A5%8D%E0%A4%AE%E0%A4%AD%E0%A5%82%E0%A4%AE%E0%A4%BF",
+    "description": "औपनिवेशिक भारत में किसानों, विद्यार्थियों और सामाजिक कार्यकर्ताओं के संघर्ष का उपन्यास। पात्र शिक्षा, सामाजिक भेदभाव और अहिंसक आंदोलन से जूझते हैं।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%95%E0%A4%B0%E0%A5%8D%E0%A4%AE%E0%A4%AD%E0%A5%82%E0%A4%AE%E0%A4%BF",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "Karmabhoomi"
+    ]
+  },
+  {
+    "id": "wikisource-hi-hindi-bhasha-utpatti",
+    "title": "हिन्दी भाषा की उत्पत्ति",
+    "authors": [
+      "महावीर प्रसाद द्विवेदी"
+    ],
+    "subjects": [
+      "हिंदी भाषाविज्ञान",
+      "भाषा का इतिहास",
+      "प्राकृत और अपभ्रंश"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": 1925,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80_%E0%A4%AD%E0%A4%BE%E0%A4%B7%E0%A4%BE_%E0%A4%95%E0%A5%80_%E0%A4%89%E0%A4%A4%E0%A5%8D%E0%A4%AA%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A4%BF",
+    "description": "हिंदी भाषा की उत्पत्ति और विकास पर एक आरंभिक अध्ययन। इसमें प्राकृत, अपभ्रंश और आधुनिक उत्तर भारतीय भाषाओं के संबंधों पर चर्चा है।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80_%E0%A4%AD%E0%A4%BE%E0%A4%B7%E0%A4%BE_%E0%A4%95%E0%A5%80_%E0%A4%89%E0%A4%A4%E0%A5%8D%E0%A4%AA%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A4%BF",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "हिंदी भाषा की उत्पत्ति",
+      "Origins of the Hindi Language"
+    ]
+  },
+  {
+    "id": "wikisource-hi-bharatvarsha-itihas",
+    "title": "भारतवर्ष का इतिहास",
+    "authors": [
+      "ई॰ मार्सडेन",
+      "लाला सीताराम"
+    ],
+    "subjects": [
+      "भारत का इतिहास",
+      "राजनीतिक और सांस्कृतिक इतिहास",
+      "भारतीय भूगोल"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": 1919,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4%E0%A4%B5%E0%A4%B0%E0%A5%8D%E0%A4%B7_%E0%A4%95%E0%A4%BE_%E0%A4%87%E0%A4%A4%E0%A4%BF%E0%A4%B9%E0%A4%BE%E0%A4%B8",
+    "description": "बीसवीं सदी के आरंभ की हिंदी इतिहास पुस्तक, जो भारतीय भूगोल, समाज, शासन और संस्कृति का संक्षिप्त परिचय देती है।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4%E0%A4%B5%E0%A4%B0%E0%A5%8D%E0%A4%B7_%E0%A4%95%E0%A4%BE_%E0%A4%87%E0%A4%A4%E0%A4%BF%E0%A4%B9%E0%A4%BE%E0%A4%B8",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "Bharatvarsh ka Itihas",
+      "History of India"
+    ]
+  },
+  {
+    "id": "wikisource-hi-striyon-paradheenta",
+    "title": "स्त्रियों की पराधीनता",
+    "authors": [
+      "जॉन स्टुअर्ट मिल",
+      "शिवनारायण द्विवेदी"
+    ],
+    "subjects": [
+      "राजनीतिक दर्शन",
+      "स्त्री अधिकार",
+      "लैंगिक समानता"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": null,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%BF%E0%A4%AF%E0%A5%8B%E0%A4%82_%E0%A4%95%E0%A5%80_%E0%A4%AA%E0%A4%B0%E0%A4%BE%E0%A4%A7%E0%A5%80%E0%A4%A8%E0%A4%A4%E0%A4%BE",
+    "description": "जॉन स्टुअर्ट मिल की रचना का हिंदी अनुवाद। इसमें विवाह, शिक्षा, काम और सार्वजनिक जीवन में महिलाओं पर कानूनी और सामाजिक पाबंदियों की आलोचना है।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%BF%E0%A4%AF%E0%A5%8B%E0%A4%82_%E0%A4%95%E0%A5%80_%E0%A4%AA%E0%A4%B0%E0%A4%BE%E0%A4%A7%E0%A5%80%E0%A4%A8%E0%A4%A4%E0%A4%BE",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "The Subjection of Women",
+      "Striyon ki Paradheenta"
+    ]
+  },
+  {
+    "id": "wikisource-hi-talab",
+    "title": "आज भी खरे हैं तालाब",
+    "authors": [
+      "अनुपम मिश्र"
+    ],
+    "subjects": [
+      "जल संरक्षण",
+      "पारंपरिक तालाब",
+      "सामुदायिक जल प्रबंधन"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": null,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%86%E0%A4%9C_%E0%A4%AD%E0%A5%80_%E0%A4%96%E0%A4%B0%E0%A5%87_%E0%A4%B9%E0%A5%88%E0%A4%82_%E0%A4%A4%E0%A4%BE%E0%A4%B2%E0%A4%BE%E0%A4%AC",
+    "description": "भारत के पारंपरिक तालाबों पर निबंध, जिनमें बारिश का पानी जमा करने, जलस्रोत बनाने और उनकी सामुदायिक देखभाल के तरीकों का वर्णन है।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%86%E0%A4%9C_%E0%A4%AD%E0%A5%80_%E0%A4%96%E0%A4%B0%E0%A5%87_%E0%A4%B9%E0%A5%88%E0%A4%82_%E0%A4%A4%E0%A4%BE%E0%A4%B2%E0%A4%BE%E0%A4%AC",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "Aaj Bhi Khare Hain Talab",
+      "Traditional Indian Ponds"
+    ]
+  },
+  {
+    "id": "wikisource-hi-chintamani",
+    "title": "चिन्तामणि",
+    "authors": [
+      "रामचन्द्र शुक्ल"
+    ],
+    "subjects": [
+      "हिंदी निबंध",
+      "साहित्यिक आलोचना",
+      "मनोविज्ञान"
+    ],
+    "languages": [
+      "hin"
+    ],
+    "year": null,
+    "url": "https://hi.wikisource.org/wiki/%E0%A4%9A%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A4%E0%A4%BE%E0%A4%AE%E0%A4%A3%E0%A4%BF",
+    "description": "रामचन्द्र शुक्ल के निबंधों का संग्रह, जिसमें मनोभावों का विश्लेषण, काव्य की भूमिका और साहित्यिक आलोचना शामिल हैं।",
+    "sourceUrl": "https://hi.wikisource.org/wiki/%E0%A4%9A%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A4%E0%A4%BE%E0%A4%AE%E0%A4%A3%E0%A4%BF",
+    "access": "web",
+    "publisher": "Wikisource",
+    "aliases": [
+      "चिंतामणि",
+      "Chintamani"
+    ]
   }
 ]
