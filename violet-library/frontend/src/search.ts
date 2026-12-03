@@ -31,7 +31,7 @@ interface IndexedBook {
   terms: Map<string, number>;
   length: number;
   languages: string[];
-  hasDescription: boolean;
+  hasSearchMetadata: boolean;
   fullText: boolean;
   year: number | null;
   metadata: string;
@@ -60,14 +60,16 @@ export function buildSearchIndex(books: Book[], includeKeywords = true): SearchI
         frequency.set(term, (frequency.get(term) ?? 0) + 1);
       }
     }
+    const description = cleanDescription(book.description);
+    const fullText = bookAccess(book).type !== 'record';
     return {
       terms: termWeights,
       length: Array.from(termWeights.values()).reduce((a, b) => a + b, 0),
       languages: libraryBookLanguages(book),
-      hasDescription: Boolean(cleanDescription(book.description)),
-      fullText: bookAccess(book).type !== 'record',
+      hasSearchMetadata: Boolean(description || (fullText && (book.subjects.length || book.authors.length))),
+      fullText,
       year: book.year,
-      metadata: [book.title, ...(book.aliases ?? []), ...book.subjects, cleanDescription(book.description)].join('; '),
+      metadata: [book.title, ...(book.aliases ?? []), ...book.subjects, description].join('; '),
     };
   });
   return { books, terms, frequency };
@@ -76,7 +78,7 @@ export function buildSearchIndex(books: Book[], includeKeywords = true): SearchI
 function eligiblePositions(query: string, index: SearchIndex, language?: string, fullTextOnly = false, minYear = 0): number[] {
   const intent = interpretQuery(query);
   return index.terms.flatMap((book, position) =>
-    book.hasDescription && (!fullTextOnly || book.fullText) &&
+    book.hasSearchMetadata && (!fullTextOnly || book.fullText) &&
     (!minYear || (book.year !== null && book.year >= minYear)) &&
       (language ? book.languages.includes(language) : book.languages.length > 0) &&
     supportsQueryIntent(book.metadata, intent) ? [position] : []);

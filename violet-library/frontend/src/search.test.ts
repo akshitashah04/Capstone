@@ -258,6 +258,15 @@ describe('browser ranking', () => {
       .map(hit => hit.book.id)).toEqual(['b']);
   });
 
+  it('searches full-text books with useful source metadata and no abstract', () => {
+    const title = 'A History of the Railways';
+    const sourceBook = { ...book('railways', title, ''), access: 'web' as const, subjects: ['Railroad history'] };
+    const index = buildSearchIndex([sourceBook, book('record', 'Railroad Journal', '')], false);
+    const hits = rankBooks('railroad history', new Float32Array([1, 0]),
+      new Float32Array([1, 0, 1, 0]), index, 'semantic');
+    expect(hits.map(hit => hit.book.title)).toEqual([title]);
+  });
+
   it('removes source placeholder descriptions from displayed recommendations', () => {
     expect(cleanDescription('  undefined  ')).toBe('');
     expect(cleanDescription('A real summary')).toBe('A real summary');

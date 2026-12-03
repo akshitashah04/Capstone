@@ -15,7 +15,7 @@ permissions:
 jobs:
   prepare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 30
     env:
       ONNXRUNTIME_NODE_INSTALL: skip
       VIOLET_REPORT_ONLY: '1'
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - run: npm ci --prefix violet-library/frontend --ignore-scripts
       - uses: actions/cache@v4
         with:
@@ -40,8 +40,10 @@ jobs:
           const ready = Object.keys(manifest.models).every(model => {
             try {
               const descriptor = JSON.parse(fs.readFileSync(`${root}/prepared/${model}.json`));
-              return descriptor.catalog === manifest.catalog_sha256 && descriptor.revision === MODELS[model].revision &&
-                fs.statSync(`${root}/prepared/${model}.f32`).size === descriptor.bytes;
+              const compact = descriptor.encoding === 'float16-le-row-major';
+              return (!manifest.requires_prepared_supplement || compact) && descriptor.catalog === manifest.catalog_sha256 &&
+                descriptor.revision === MODELS[model].revision &&
+                fs.statSync(`${root}/prepared/${model}.${compact ? 'f16' : 'f32'}`).size === descriptor.bytes;
             } catch {
               return false;
             }

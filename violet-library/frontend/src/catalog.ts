@@ -117,13 +117,20 @@ export function loadPreparedSupplement(model: ModelKey, catalog: Catalog): Promi
     const entry = await descriptor.json();
     const config = MODELS[model];
     const count = catalog.books.length - catalog.manifest.books;
+    const compact = entry.encoding === 'float16-le-row-major';
     if (entry.catalog !== catalog.checksum || entry.model !== model || entry.revision !== config.revision ||
-        entry.encoding !== 'float32-le-row-major' || entry.bytes !== count * config.dimensions * 4) return null;
-    const data = new DataView(await fetchChecked(`prepared/${model}.f32`, entry));
-    const vectors = new Float32Array(count * config.dimensions);
-    for (let i = 0; i < vectors.length; i += 1) vectors[i] = data.getFloat32(i * 4, true);
+        (!compact && entry.encoding !== 'float32-le-row-major') ||
+        entry.bytes !== count * config.dimensions * (compact ? 2 : 4)) return null;
+    const bytes = await fetchChecked(`prepared/${model}.${compact ? 'f16' : 'f32'}`, entry);
+    const view = compact ? null : new DataView(bytes);
+    const vectors = view
+      ? Float32Array.from({ length: count * config.dimensions }, (_, i) => view.getFloat32(i * 4, true))
+      : decodeHalfVectors(bytes);
     return vectors.every(Number.isFinite) ? vectors : null;
-  })().catch(() => null);
+  })().catch(() => null).then(vectors => {
+    if (!vectors) preparedVectors.delete(model);
+    return vectors;
+  });
   preparedVectors.set(model, pending);
   return pending;
 }

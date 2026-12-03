@@ -57,6 +57,7 @@ const compactSearch = needsCompactModel(navigator);
 const modelInactivityMs = 60_000;
 
 let catalog: Catalog | null = null;
+let rankedVectors: { checksum: string; model: ModelKey; vectors: Float32Array } | null = null;
 let searchIndex: ReturnType<typeof buildSearchIndex> | null = null;
 let worker: Worker | null = null;
 let workerModel: ModelKey | null = null;
@@ -534,9 +535,17 @@ async function search(): Promise<void> {
     const prepared = loadPreparedSupplement(model, source);
     const [baseVectors, precomputed, { vector, supplement }] = await Promise.all([
       bookVectors, prepared,
-      prepared.then(vectors => embed(interpretQuery(text).embeddingText, model, source, vectors !== null)),
+      prepared.then(vectors => {
+        if (!vectors && source.manifest.requires_prepared_supplement) {
+          throw new Error('The search index could not load.');
+        }
+        return embed(interpretQuery(text).embeddingText, model, source, vectors !== null);
+      }),
     ]);
-    const hits = rankBooks(text, vector, appendVectors(baseVectors, precomputed ?? supplement),
+    if (rankedVectors?.model !== model || rankedVectors.checksum !== source.checksum) {
+      rankedVectors = { model, checksum: source.checksum, vectors: appendVectors(baseVectors, precomputed ?? supplement) };
+    }
+    const hits = rankBooks(text, vector, rankedVectors.vectors,
       searchIndex, 'semantic', 0, activeLanguage, activeFullText, activeYear);
     currentHits = keepSemanticMatches(hits, text, model);
     visibleCount = 5;

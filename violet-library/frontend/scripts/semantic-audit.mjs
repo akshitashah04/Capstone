@@ -46,32 +46,47 @@ try {
   if (!exporting) {
     const descriptor = await read(`prepared/${model}.json`).catch(() => null);
     if (descriptor) {
-      const bytes = await readFile(new URL(`prepared/${model}.f32`, dir));
+      const compact = descriptor.encoding === 'float16-le-row-major';
+      assert.ok(compact || (!manifest.requires_prepared_supplement &&
+        descriptor.encoding === 'float32-le-row-major'));
+      const bytes = await readFile(new URL(`prepared/${model}.${compact ? 'f16' : 'f32'}`, dir));
       assert.equal(descriptor.catalog, manifest.catalog_sha256);
       assert.equal(descriptor.revision, config.MODELS[model].revision);
-      assert.equal(bytes.length, supplement.length * dimensions * 4);
+      assert.equal(bytes.length, supplement.length * dimensions * (compact ? 2 : 4));
       assert.equal(descriptor.sha256, createHash('sha256').update(bytes).digest('hex'));
-      extra = Float32Array.from({ length: bytes.length / 4 }, (_, i) => bytes.readFloatLE(i * 4));
+      extra = compact
+        ? catalog.decodeHalfVectors(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))
+        : Float32Array.from({ length: bytes.length / 4 }, (_, i) => bytes.readFloatLE(i * 4));
       assert.ok(extra.every(Number.isFinite));
       precomputed = true;
     }
   }
+  assert.ok(extra || exporting || !manifest.requires_prepared_supplement,
+    'The expanded catalog requires prepared vectors.');
   extra ??= await embeddings.encodeCatalogPassages(encoder, supplement.map(passage.passageText), dimensions);
   const supplementalEncodingMs = Math.round(performance.now() - indexStart);
   if (exporting) {
     const output = new URL('prepared/', dir);
     await mkdir(output, { recursive: true });
-    const bytes = Buffer.allocUnsafe(extra.length * 4);
-    extra.forEach((value, i) => bytes.writeFloatLE(value, i * 4));
-    await writeFile(new URL(`${model}.f32`, output), bytes);
+    const compact = Boolean(manifest.requires_prepared_supplement);
+    const encoding = compact ? 'float16-le-row-major' : 'float32-le-row-major';
+    const bytes = Buffer.allocUnsafe(extra.length * (compact ? 2 : 4));
+    if (compact) {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      if (typeof view.setFloat16 !== 'function') throw new Error('Use Node.js 24 to export the compact vectors.');
+      extra.forEach((value, i) => view.setFloat16(i * 2, value, true));
+    } else {
+      extra.forEach((value, i) => bytes.writeFloatLE(value, i * 4));
+    }
+    await writeFile(new URL(`${model}.${compact ? 'f16' : 'f32'}`, output), bytes);
     await writeFile(new URL(`${model}.json`, output), JSON.stringify({
       model, catalog: manifest.catalog_sha256, revision: config.MODELS[model].revision,
-      encoding: 'float32-le-row-major', bytes: bytes.length,
+      encoding, bytes: bytes.length,
       sha256: createHash('sha256').update(bytes).digest('hex'),
     }, null, 2) + '\n');
   }
   const vectors = passage.appendVectors(catalog.decodeHalfVectors(baseVectors), extra);
-  const index = search.buildSearchIndex(books);
+  const index = search.buildSearchIndex(books, false);
   const variants = model === 'gte-base' ? [0, 0.25, 0.5, 0.75, 1] : [0];
   const predicted = [];
   for (const row of queries) {

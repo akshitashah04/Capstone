@@ -189,7 +189,8 @@
     "language": "zh",
     "query": "I'm looking for a collection of classic Chinese short stories with fox spirits and ghosts, where strange events reveal human faults.",
     "relevant": [
-      "gutenberg-51828"
+      "gutenberg-51828",
+      "gutenberg-25245"
     ],
     "maxRank": 3
   },
@@ -202,5 +203,35 @@
       "wikisource-hi-talab"
     ],
     "maxRank": 3
+  },
+  {
+    "id": "bulk-mirror-fiction",
+    "split": "holdout",
+    "language": "en",
+    "query": "I want the story where a young girl steps through a mirror and enters a world arranged like a chess game.",
+    "relevant": [
+      "gutenberg-12"
+    ],
+    "maxRank": 5
+  },
+  {
+    "id": "bulk-chinese-agriculture",
+    "split": "holdout",
+    "language": "zh",
+    "query": "想找徐光启关于明代作物栽培、水利灌溉和救荒的书。",
+    "relevant": [
+      "wikisource-zh-catalog-35b6fd717ce6d565"
+    ],
+    "maxRank": 5
+  },
+  {
+    "id": "bulk-hindi-autobiography",
+    "split": "holdout",
+    "language": "hi",
+    "query": "मुझे गांधी की आत्मकथा चाहिए जिसमें दक्षिण अफ्रीका के उनके अनुभव और सत्य व अहिंसा की खोज हो।",
+    "relevant": [
+      "wikisource-hi-catalog-512713f0244a1e16"
+    ],
+    "maxRank": 5
   }
 ]

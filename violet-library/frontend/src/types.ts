@@ -22,6 +22,7 @@ export interface SampleManifest {
   schema: number;
   books: number;
   supplemental_books?: number;
+  requires_prepared_supplement?: boolean;
   catalog_sha256?: string;
   vector_encoding: string;
   files: Record<string, { sha256: string; bytes: number }>;
