@@ -4,6 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -50,6 +51,28 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
+      - name: Wait for branch-based Pages publishing
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type || true)
+          if [ "$build_type" != legacy ]; then
+            exit 0
+          fi
+          # The static branch deployment can overwrite the built site if it finishes later.
+          for attempt in {1..36}; do
+            if ! statuses=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA" \
+              --jq '.workflow_runs[] | select(.event == "dynamic" and .name == "pages build and deployment") | .status'); then
+              echo "::warning::Could not read branch-based Pages publication status."
+              exit 0
+            fi
+            if [ -n "$statuses" ] && ! grep -qv '^completed$' <<< "$statuses"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::Branch-based Pages publishing was not confirmed after three minutes."
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
@@ -60,10 +83,10 @@ jobs:
         run: |
           set -eu
           demo="${PAGE_URL%/}/libraries"
-          curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 5 "$demo/" -o violet-index.html
+          curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 5 "$demo/?release=$GITHUB_SHA" -o violet-index.html
           grep -F 'Find open-access books' violet-index.html
           grep -F 'For a required title or phrase, put it in quotation marks.' violet-index.html
-          curl --fail --silent --show-error --retry 3 --retry-all-errors "$demo/data/manifest.json" -o violet-data.json
+          curl --fail --silent --show-error --retry 3 --retry-all-errors "$demo/data/manifest.json?release=$GITHUB_SHA" -o violet-data.json
           grep -F 'Direct full text only' violet-index.html
           grep -F '<legend>Filter books</legend>' violet-index.html
           grep -F 'Edit filters' violet-index.html
