@@ -1,8 +1,8 @@
 {
   "model": "gte-base",
-  "catalog": "3da18a2bd2adb147369438aaafbb08a9c18b81994dbdde2cd9469a00aebebb53",
+  "catalog": "03ca3793412f8fe91dca6a66212c17578146433fb808cd4b30f780c7cf69112e",
   "revision": "2edbf5e672aab465f9ed4c154a8b61791c082c69",
   "encoding": "float16-le-row-major",
-  "bytes": 11469312,
-  "sha256": "3a6f7306954d9a45f39103dd34b5c1fcb6f78ea43e9131b79305d57acfd17744"
+  "bytes": 15482880,
+  "sha256": "21796d42d8a5a2cbbe192c828241ed0c6a11715365ee82796bae5af7945d89cc"
 }

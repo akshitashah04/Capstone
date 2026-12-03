@@ -233,5 +233,25 @@
       "wikisource-hi-catalog-512713f0244a1e16"
     ],
     "maxRank": 5
+  },
+  {
+    "id": "new-chemistry-letters",
+    "split": "holdout",
+    "language": "en",
+    "query": "I want a nineteenth-century chemist’s letters about how chemistry relates to farming, trade, and physiology.",
+    "relevant": [
+      "gutenberg-4524"
+    ],
+    "maxRank": 5
+  },
+  {
+    "id": "new-chinese-historical-geography",
+    "split": "holdout",
+    "language": "zh",
+    "query": "想找顾祖禹写的中国历史地理著作，了解历代行政区划、山河险要和军事地势。",
+    "relevant": [
+      "bqgmz-8d5fdc7bea76"
+    ],
+    "maxRank": 5
   }
 ]

@@ -385,7 +385,7 @@ function renderCard(hit: SearchHit): HTMLElement {
   save.addEventListener('click', () => toggleSaved(hit.book));
   if (activeSource !== 'google') actions.append(save);
   actions.append(citationControl(hit.book));
-  if (access.sourceUrl) {
+  if (access.sourceUrl && access.sourceUrl !== access.url) {
     const source = document.createElement('a');
     source.className = 'book-source';
     source.href = access.sourceUrl;
