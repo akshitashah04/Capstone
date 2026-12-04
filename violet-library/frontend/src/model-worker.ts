@@ -3,6 +3,7 @@
 import { env } from '@huggingface/transformers';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import { encodeCatalogPassages, loadEncoder } from './embedding';
+import { createEncoderLoader } from './model-loader';
 import { MODELS } from './model-config';
 import { encodeSemanticQuery } from './semantic-query';
 import type { ModelKey } from './types';
@@ -14,17 +15,10 @@ if (env.backends.onnx.wasm) {
   env.backends.onnx.wasm.wasmPaths = { wasm: new URL(wasmUrl, self.location.origin).href };
 }
 
-let encoderPromise: ReturnType<typeof loadEncoder> | null = null;
+const encoderLoader = createEncoderLoader((model: ModelKey, onDownload: () => void) =>
+  loadEncoder(model, onDownload, 'wasm'));
 let activeSupplement: { catalog: string; vectors: Float32Array } | null = null;
 let lastQuery: { text: string; vector: Float32Array } | null = null;
-
-function encoderFor(model: ModelKey, onDownload?: () => void) {
-  encoderPromise ??= loadEncoder(model, onDownload, 'wasm').catch(error => {
-    encoderPromise = null;
-    throw error;
-  });
-  return encoderPromise;
-}
 
 async function loadSupplement(
   encoder: Awaited<ReturnType<typeof loadEncoder>>,
@@ -68,7 +62,7 @@ self.addEventListener('message', async (event: MessageEvent<EncodeRequest | { mo
   const request = event.data;
   if (!Object.hasOwn(MODELS, request.model)) return;
   if ('type' in request) {
-    await encoderFor(request.model).catch(() => undefined);
+    await encoderLoader.get(request.model).catch(() => undefined);
     return;
   }
   const { id, model, text, catalog, prepared } = request;
@@ -78,14 +72,14 @@ self.addEventListener('message', async (event: MessageEvent<EncodeRequest | { mo
   }
   const { label } = MODELS[model];
   try {
-    self.postMessage({ type: 'progress', id, message: `Preparing ${label} search…` });
-    const encoder = await encoderFor(model, () => {
-      self.postMessage({ type: 'progress', id, message: `Downloading the ${label} model for first use…` });
+    self.postMessage({ type: 'progress', id, stage: 'loading', message: `Preparing ${label} search…` });
+    const encoder = await encoderLoader.get(model, () => {
+      self.postMessage({ type: 'progress', id, stage: 'loading', message: `Downloading the ${label} model for first use…` });
     });
     if (!prepared && activeSupplement?.catalog !== catalog) {
       activeSupplement = { catalog, vectors: await loadSupplement(encoder, request) };
     }
-    self.postMessage({ type: 'progress', id, message: 'Understanding your question…' });
+    self.postMessage({ type: 'progress', id, stage: 'encoding', message: 'Understanding your question…' });
     if (lastQuery?.text !== text) {
       lastQuery = { text, vector: await encodeSemanticQuery(encoder, text, model) };
     }

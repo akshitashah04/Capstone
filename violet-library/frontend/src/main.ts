@@ -55,7 +55,7 @@ const params = new URLSearchParams(window.location.search);
 const shelves = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-shelf-language]'));
 const exampleSearches = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-query]'));
 const compactSearch = needsCompactModel(navigator);
-const modelInactivityMs = 60_000;
+const modelInactivityMs = { loading: 180_000, encoding: 90_000 } as const;
 
 let catalog: Catalog | null = null;
 let rankedVectors: { checksum: string; model: ModelKey; vectors: Float32Array } | null = null;
@@ -166,6 +166,7 @@ function embed(text: string, model: ModelKey,
   const id = nextId++;
   return new Promise((resolve, reject) => {
     let timer: number;
+    let stage: keyof typeof modelInactivityMs = 'loading';
     const clean = () => {
       window.clearTimeout(timer);
       selected.removeEventListener('message', onMessage);
@@ -181,11 +182,14 @@ function embed(text: string, model: ModelKey,
     const onWorkerError = () => fail('The semantic model stopped unexpectedly.');
     const waitForProgress = () => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => fail('The semantic model stopped responding.'), modelInactivityMs);
+      timer = window.setTimeout(() => fail(stage === 'loading'
+        ? 'The semantic model did not finish loading.'
+        : 'The semantic model did not finish processing the question.'), modelInactivityMs[stage]);
     };
     const onMessage = (event: MessageEvent) => {
       if (event.data?.id !== id) return;
       if (event.data.type === 'progress') {
+        if (event.data.stage === 'loading' || event.data.stage === 'encoding') stage = event.data.stage;
         waitForProgress();
         setStatus(event.data.message);
       }

@@ -10,7 +10,7 @@ export interface BrowserModel {
   downloadMb: number;
 }
 
-export const DEFAULT_MODEL: ModelKey = 'gte-base';
+export const DEFAULT_MODEL: ModelKey = 'e5-base';
 export const COMPACT_MODEL: ModelKey = 'e5-small';
 
 export function needsCompactModel(device: Pick<Navigator, 'userAgent' | 'platform' | 'maxTouchPoints'> & {
