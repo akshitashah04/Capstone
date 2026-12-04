@@ -60,6 +60,7 @@ demo = gr.Interface(
     title="Violet Library semantic search",
     description="Search by meaning across English, Chinese, and Hindi books. Select a model; E5 Base is suggested. Results and scores are drawn from the same catalog and search logic as the website.",
     api_name="search_books",
-    allow_flagging="never",
+    flagging_mode="never",
+    analytics_enabled=False,
 )
 demo.launch(mcp_server=True)
