@@ -1,8 +1,8 @@
 {
   "model": "e5-base",
-  "catalog": "03ca3793412f8fe91dca6a66212c17578146433fb808cd4b30f780c7cf69112e",
+  "catalog": "e02a309e6934726f27303d2b64673fd0f6a71a839a28eddbe3d5fb4009dd4c3e",
   "revision": "d15bb63d1494d49ff653bb0105592a2696e7a8b6",
   "encoding": "float16-le-row-major",
-  "bytes": 15482880,
-  "sha256": "2c1727074511333fcc13b864aef63058bb8bca379b1940ede24f9f8b4825d91f"
+  "bytes": 23930880,
+  "sha256": "24cef6c3e2768da9666eed52a9a2f577cda78ece20ec8fedb3168d7ab3b5956f"
 }

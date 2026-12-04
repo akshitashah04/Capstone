@@ -253,5 +253,35 @@
       "bqgmz-8d5fdc7bea76"
     ],
     "maxRank": 5
+  },
+  {
+    "id": "scale-observing-night-sky",
+    "split": "holdout",
+    "language": "en",
+    "query": "What is a beginner’s guide to watching the Moon and constellations with simple opera glasses?",
+    "relevant": [
+      "gutenberg-36741"
+    ],
+    "maxRank": 5
+  },
+  {
+    "id": "scale-qing-overseas-history",
+    "split": "holdout",
+    "language": "zh",
+    "query": "我想读梁廷枏写的清代著作，了解美国和英国的历史，以及外国与广州的海上贸易。",
+    "relevant": [
+      "bqgmz-ab02912334f7"
+    ],
+    "maxRank": 5
+  },
+  {
+    "id": "scale-hindi-south-africa",
+    "split": "holdout",
+    "language": "hi",
+    "query": "दक्षिण अफ्रीका में भारतीयों ने भेदभाव वाले कानूनों के खिलाफ गांधी के साथ अहिंसक आंदोलन कैसे चलाया?",
+    "relevant": [
+      "archive-hi-dli.ernet.472559"
+    ],
+    "maxRank": 5
   }
 ]

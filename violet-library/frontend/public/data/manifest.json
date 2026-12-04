@@ -19,8 +19,8 @@
       "sha256": "e9f0d5ce455dd82bcea76cd937bac500b0541bbf31034943eec16b055435c2f9"
     },
     "multilingual.json": {
-      "bytes": 4875194,
-      "sha256": "1e2a532d110e7dcc4ea2675cd6d9dede57536543a9194ee44d82d60e426d4854"
+      "bytes": 7202183,
+      "sha256": "3ce240d3656aef5ef1d113387c61d4b8a5d4db92e72eda8be6ea62cc361c7c55"
     }
   },
   "models": {
@@ -44,7 +44,7 @@
   "source_parquet_sha256": "2e0c255bb959bcc2afb42f134ede2d3869281ceadf0aca3841fa1f3f5fc449d4",
   "source_revision": "daba70f6e6de9f7a5c9a1f830fd255415c6d6bb7",
   "vector_encoding": "float16-le-row-major",
-  "supplemental_books": 10080,
-  "catalog_sha256": "03ca3793412f8fe91dca6a66212c17578146433fb808cd4b30f780c7cf69112e",
+  "supplemental_books": 15580,
+  "catalog_sha256": "e02a309e6934726f27303d2b64673fd0f6a71a839a28eddbe3d5fb4009dd4c3e",
   "requires_prepared_supplement": true
 }
