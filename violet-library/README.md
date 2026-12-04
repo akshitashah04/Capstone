@@ -32,6 +32,10 @@ The public search and language filters cover English, Chinese, and Hindi. Querie
 
 The December expansion adds twenty Chinese works from Project Gutenberg and two Hindi novels from Hindi Wikisource, *सेवासदन* and *परीक्षा गुरु*. All twenty-six Chinese records have bundled, mobile-friendly readers with the original text, edition notices, source links, and Project Gutenberg terms. Catalog descriptions are original summaries. The Hindi links point to the first chapter and the source page provides a table of contents.
 
+## ChatGPT semantic search connection (planned)
+
+The [MCP design](Documentation/MCP/SEMANTIC_SEARCH_DESIGN.md) describes a read-only ChatGPT Pro connection for this catalog. A student will choose GTE Base, E5 Base, or E5 Small before searching in chat, and the remote service must pass website ranking parity checks before release. This connection is not deployed yet; the current website continues to search in the visitor's browser.
+
 ## Semantic relevance audit
 
 The demo always searches by meaning. If the selected language model cannot load, the page asks the visitor to retry or choose another semantic model. GTE Base combines the embedding of the full request (75%) with one that removes request wording (25%). Exact titles, specific visa classes, and identified repair manuals require evidence in the catalog. On broad GTE searches the result list stops at a gap of eight cosine points or more. The gap is a heuristic and is not a calibrated confidence threshold.
