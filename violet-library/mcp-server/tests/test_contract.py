@@ -82,3 +82,10 @@ def test_empty_catalog_result_is_explicit():
     result = search_books("books about the moon", model="e5-small", engine=EmptyEngine())
     assert result["status"] == "empty"
     assert result["results"] == []
+
+
+def test_gradio_empty_year_means_no_year_filter():
+    engine = StubEngine()
+    result = search_books("books about cities", model="e5-base", published_since=0, engine=engine)
+    assert result["status"] == "results"
+    assert engine.calls[0]["published_since"] is None
