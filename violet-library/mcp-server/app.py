@@ -9,7 +9,7 @@ from service import search_books as validated_search
 ENGINE = NodeSearchEngine()
 
 
-@spaces.GPU(duration=120)
+@spaces.GPU(duration=60)
 def search_books(
     query: str,
     model: str | None = None,
