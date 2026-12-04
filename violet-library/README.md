@@ -36,6 +36,10 @@ The December expansion adds twenty Chinese works from Project Gutenberg and two 
 
 E5 Base is the default semantic model on desktop; smaller mobile devices use E5 Small. A first search may download the selected model from Hugging Face. [The loading fix](Documentation/Model/E5-LOADING-FIX.md) lets a search receive download progress when model warmup started earlier and uses separate inactivity limits for loading and question encoding. If a model still fails, the interface reports which stage stopped.
 
+## ChatGPT semantic search connection (planned)
+
+The [MCP design](Documentation/MCP/SEMANTIC_SEARCH_DESIGN.md) describes a read-only ChatGPT Pro connection for this catalog. A student will be prompted to choose E5 Base (suggested default), E5 Small, or GTE Base before a search runs; saying “use the default” selects E5 Base. The remote service must pass website ranking parity checks before release. This connection is not deployed yet; the current website continues to search in the visitor's browser.
+
 ## Semantic relevance audit
 
 The demo always searches by meaning. If the selected language model cannot load, the page asks the visitor to retry or choose another semantic model. GTE Base combines the embedding of the full request (75%) with one that removes request wording (25%). Exact titles, specific visa classes, and identified repair manuals require evidence in the catalog. On broad GTE searches the result list stops at a gap of eight cosine points or more. The gap is a heuristic and is not a calibrated confidence threshold.
