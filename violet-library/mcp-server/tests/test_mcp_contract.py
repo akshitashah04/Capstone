@@ -22,3 +22,14 @@ def test_chatgpt_model_choice_is_optional():
     tool = mcp_server._tool_manager.list_tools()[0]
     assert "query" in tool.parameters["required"]
     assert "model" not in tool.parameters["required"]
+
+
+def test_space_backend_ignores_reserved_port(monkeypatch):
+    import app
+
+    seen = {}
+    monkeypatch.setenv("PORT", "7861")
+    monkeypatch.delenv("APP_PORT", raising=False)
+    monkeypatch.setattr(app.uvicorn, "run", lambda _, **kwargs: seen.update(kwargs))
+    app.run()
+    assert seen["port"] == 7860
