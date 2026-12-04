@@ -8,9 +8,9 @@ Let a ChatGPT Pro user search Violet Library's own open-access catalog in a conv
 
 ## Scope
 
-The first release searches the Violet Library catalog only. A student must choose GTE Base, E5 Base, or E5 Small before a search runs, and may ask for English, Chinese, or Hindi books, direct full text, and a publication-year floor. The tool returns 5 ranked books by default and up to 10 when requested, matching the website's current result limit. Keyword search, hybrid search, Google Books, student login, profiles, feedback submission, and book full-text ingestion are outside this release.
+The first release searches the Violet Library catalog only. A student must choose E5 Base (the suggested default), E5 Small, or GTE Base before a search runs, and may ask for English, Chinese, or Hindi books, direct full text, and a publication-year floor. The tool returns 5 ranked books by default and up to 10 when requested, matching the website's current result limit. Keyword search, hybrid search, Google Books, student login, profiles, feedback submission, and book full-text ingestion are outside this release.
 
-In ChatGPT, model and filters are chosen in ordinary language, such as “Using E5 Base, find Hindi novels about village life.” If no model was named, ChatGPT should first ask the student to choose one. The MCP tool also exposes explicit parameters, and the server refuses to run a search without a model.
+In ChatGPT, model and filters are chosen in ordinary language, such as “Using E5 Base, find Hindi novels about village life.” If no model was named, ChatGPT should first ask the student to choose one, with E5 Base shown first as the suggested default. Saying “use the default” counts as choosing E5 Base. The MCP tool also exposes explicit parameters, and the server refuses to run a search without a model.
 
 ## Current implementation and constraint
 
@@ -32,7 +32,7 @@ The recommendation is conditional: verify the owner's Hugging Face account can c
 
 ```text
 Student asks in ChatGPT, optionally naming model and filters
-  -> if model is missing, ask student to choose GTE Base, E5 Base, or E5 Small
+  -> if model is missing, ask student to choose E5 Base (suggested default), E5 Small, or GTE Base
   -> read-only search_books MCP tool
   -> remote Gradio Space
   -> pinned Violet Library manifest + catalog + matching vectors
@@ -51,7 +51,7 @@ The server-side ranking implementation must match the website's query interpreta
 `search_books(query, model?, language?, full_text_only?, published_since?, limit?)`
 
 - `query`: nonempty natural-language request, maximum 500 characters.
-- `model`: `gte-base`, `e5-base`, or `e5-small`; no default. When absent, return `model_selection_required` with these three options and do not search.
+- `model`: `e5-base`, `e5-small`, or `gte-base`; `default` explicitly maps to `e5-base`. When absent, return `model_selection_required` with E5 Base listed first and do not search.
 - `language`: `auto` by default, `en`, `zh`, or `hi`; this filters book language, not the language of the question.
 - `full_text_only`: false by default.
 - `published_since`: optional valid year supported by the website.
@@ -61,7 +61,7 @@ Once a model has been selected, return a structured payload with query, model, c
 
 ## Reliability and privacy
 
-Validate all inputs and cap query length and result count. A missing or invalid model must return the three allowed choices without inferring a default. Limit concurrent inference, return a retryable error when a model is still loading or the free host is unavailable, and surface quota exhaustion honestly. Add health and release-version checks. Treat catalog descriptions as untrusted content; return them as data, not instructions. Do not store chat questions, student profiles, or personal identifiers in the MCP service. Log only operational errors and non-identifying timing metrics. Publish no model or API credentials in GitHub.
+Validate all inputs and cap query length and result count. A missing or invalid model must return the three allowed choices, with E5 Base suggested, without silently choosing it. Limit concurrent inference, return a retryable error when a model is still loading or the free host is unavailable, and surface quota exhaustion honestly. Add health and release-version checks. Treat catalog descriptions as untrusted content; return them as data, not instructions. Do not store chat questions, student profiles, or personal identifiers in the MCP service. Log only operational errors and non-identifying timing metrics. Publish no model or API credentials in GitHub.
 
 The account owner must create or authorize the Space and give its deployment workflow a narrowly scoped secret. The existing fine-grained dataset token may not grant write access to a new Space. ChatGPT Pro's custom MCP connection is read-only, which fits this tool.
 
@@ -71,7 +71,7 @@ The account owner must create or authorize the Space and give its deployment wor
 2. Test tool schema, bounds, malformed input, empty results, source URLs, and no-data-on-laptop setup.
 3. For each model, compare at least 10 fixed queries across English, Chinese, Hindi, direct full text, and no-match cases against the browser at the same catalog revision. Require the same ranked book IDs through rank 10 when 10 exist and displayed scores within 0.1 point. Investigate any mismatch before release.
 4. Measure warm and cold response times, the first-use queue, and quota behavior on the free host. Record actual measurements; do not assert a production SLA from the free tier.
-5. Connect the read-only MCP tool in ChatGPT Pro. Verify an unspecified model leads to a student-facing choice prompt and no search, while an explicitly named model searches immediately. Run prompts for each model and book-language filter. Verify ChatGPT shows the returned titles, scores, summaries, and links without changing their order.
+5. Connect the read-only MCP tool in ChatGPT Pro. Verify an unspecified model leads to a student-facing choice prompt and no search; an explicit “use the default” selects E5 Base; and an explicitly named model searches immediately. Run prompts for each model and book-language filter. Verify ChatGPT shows the returned titles, scores, summaries, and links without changing their order.
 6. Document connection steps, deployment ownership, release/update procedure, rollback, and free-tier limits in the repository.
 
 ## Known release dependency
