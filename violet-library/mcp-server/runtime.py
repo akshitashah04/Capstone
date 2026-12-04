@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 import json
 import os
 from pathlib import Path
@@ -18,7 +19,10 @@ ENGINE = Path(__file__).with_name("engine.mjs")
 
 def prepare_runtime() -> Path:
     """Fetch only the frontend into the remote Space and install its pinned Node packages."""
-    if not FRONTEND.exists():
+    ready = ROOT / ".ready"
+    if not ready.exists() or ready.read_text() != FRONTEND_COMMIT:
+        if ROOT.exists():
+            shutil.rmtree(ROOT)
         ROOT.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(
             ["git", "clone", "--depth=1", "--filter=blob:none", "--sparse", REPOSITORY, str(ROOT)],
@@ -44,13 +48,14 @@ def prepare_runtime() -> Path:
             stdout=subprocess.DEVNULL,
             timeout=300,
         )
-    subprocess.run(
-        ["npm", "ci", "--no-audit", "--no-fund"],
-        cwd=FRONTEND,
-        check=True,
-        stdout=subprocess.DEVNULL,
-        timeout=300,
-    )
+        subprocess.run(
+            ["npm", "ci", "--no-audit", "--no-fund"],
+            cwd=FRONTEND,
+            check=True,
+            stdout=subprocess.DEVNULL,
+            timeout=300,
+        )
+        ready.write_text(FRONTEND_COMMIT)
     target = FRONTEND / "mcp-engine.mjs"
     shutil.copyfile(ENGINE, target)
     return target
@@ -83,13 +88,24 @@ class NodeSearchEngine:
             assert self._process and self._process.stdin and self._process.stdout
             self._process.stdin.write(json.dumps(kwargs, ensure_ascii=False) + "\n")
             self._process.stdin.flush()
-            for _ in range(50):
-                line = self._process.stdout.readline()
-                if not line:
-                    raise RuntimeError("The semantic model process stopped.")
-                if line.startswith("__RESULT__"):
-                    payload = json.loads(line[len("__RESULT__"):])
-                    if "error" in payload:
-                        raise RuntimeError(payload["error"])
-                    return payload["results"]
-            raise RuntimeError("The semantic model returned an invalid response.")
+            def read_result() -> list[dict[str, Any]]:
+                for _ in range(50):
+                    line = self._process.stdout.readline()
+                    if not line:
+                        raise RuntimeError("The semantic model process stopped.")
+                    if line.startswith("__RESULT__"):
+                        payload = json.loads(line[len("__RESULT__"):])
+                        if "error" in payload:
+                            raise RuntimeError(payload["error"])
+                        return payload["results"]
+                raise RuntimeError("The semantic model returned an invalid response.")
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                future = pool.submit(read_result)
+                try:
+                    return future.result(timeout=120)
+                except FutureTimeout as error:
+                    self._process.kill()
+                    self._process.wait(timeout=10)
+                    self._process = None
+                    raise RuntimeError("Semantic search timed out; please retry.") from error
