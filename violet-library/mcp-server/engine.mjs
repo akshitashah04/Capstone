@@ -77,7 +77,7 @@ function summary(book) {
 function readingUrl(book) {
   const result = access.bookAccess(book);
   return result.url.startsWith('/')
-    ? `https://akshitashah04.github.io/Capstone/libraries/${result.url.replace(/^\\/+(?:libraries\\/)?/, '')}`
+    ? `https://akshitashah04.github.io/Capstone/libraries/${result.url.replace(/^\/+/, '').replace(/^libraries\//, '')}`
     : result.url;
 }
 
