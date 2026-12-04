@@ -15,3 +15,24 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install pytest
       - run: PYTHONPATH=violet-library/mcp-server python -m pytest violet-library/mcp-server/tests -q
+      - run: python -m py_compile violet-library/mcp-server/{app,runtime,service}.py
+  engine-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: violet-library/frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: violet-library/frontend
+      - run: cp ../mcp-server/engine.mjs ./mcp-engine.mjs
+        working-directory: violet-library/frontend
+      - name: Search the pinned catalog with E5 Small
+        working-directory: violet-library/frontend
+        run: |
+          printf '%s\n' '{"query":"books about urban history","model":"e5-small","language":"en","full_text_only":false,"published_since":null,"limit":5}' |
+            timeout 360 node mcp-engine.mjs > /tmp/mcp-result.txt
+          python -c 'import json; s=open("/tmp/mcp-result.txt").read(); p=json.loads(s.split("__RESULT__",1)[1]); assert len(p["results"])==5; assert all(r["url"].startswith("https://") for r in p["results"]); print([(r["title"],r["relative_score"]) for r in p["results"]])'
