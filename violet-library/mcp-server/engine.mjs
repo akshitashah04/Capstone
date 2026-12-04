@@ -76,9 +76,12 @@ function summary(book) {
 
 function readingUrl(book) {
   const result = access.bookAccess(book);
-  return result.url.startsWith('/')
-    ? `https://akshitashah04.github.io/Capstone/libraries/${result.url.replace(/^\/+/, '').replace(/^libraries\//, '')}`
-    : result.url;
+  if (result.url.startsWith('/')) {
+    return 'https://akshitashah04.github.io/Capstone/libraries/' + result.url.replace(/^\/+/, '').replace(/^libraries\//, '');
+  }
+  const gutenberg = /^gutenberg-(\d+)$/.exec(book.id);
+  if (gutenberg) return 'https://www.gutenberg.org/ebooks/' + gutenberg[1];
+  return result.url;
 }
 
 async function searchBooks(request) {
