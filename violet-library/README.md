@@ -34,7 +34,7 @@ The December expansion adds twenty Chinese works from Project Gutenberg and two 
 
 ## ChatGPT semantic search connection (planned)
 
-The [MCP design](Documentation/MCP/SEMANTIC_SEARCH_DESIGN.md) describes a read-only ChatGPT Pro connection for this catalog. A student will choose GTE Base, E5 Base, or E5 Small before searching in chat, and the remote service must pass website ranking parity checks before release. This connection is not deployed yet; the current website continues to search in the visitor's browser.
+The [MCP design](Documentation/MCP/SEMANTIC_SEARCH_DESIGN.md) describes a read-only ChatGPT Pro connection for this catalog. A student will choose E5 Base (suggested default), E5 Small, or GTE Base before searching in chat, and the remote service must pass website ranking parity checks before release. This connection is not deployed yet; the current website continues to search in the visitor's browser.
 
 ## Semantic relevance audit
 
