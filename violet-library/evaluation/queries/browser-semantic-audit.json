@@ -283,5 +283,25 @@
       "archive-hi-dli.ernet.472559"
     ],
     "maxRank": 5
+  },
+  {
+    "id": "hindi-historical-dictionary",
+    "split": "holdout",
+    "language": "hi",
+    "query": "मुझे एक पुराना हिंदी शब्दकोश चाहिए जिसमें संस्कृत से आए और अब कम इस्तेमाल होने वाले शब्दों के अर्थ मिलें।",
+    "relevant": [
+      "archive-hi-in.ernet.dli.2015.263447"
+    ],
+    "maxRank": 5
+  },
+  {
+    "id": "hindi-mughal-memoir",
+    "split": "holdout",
+    "language": "hi",
+    "query": "मुगल बादशाह हुमायूँ और उसके परिवार को शाही परिवार की एक महिला की नज़र से समझने के लिए हिंदी में कौन-सी किताब पढ़ूँ?",
+    "relevant": [
+      "archive-hi-in.ernet.dli.2015.292160"
+    ],
+    "maxRank": 5
   }
 ]

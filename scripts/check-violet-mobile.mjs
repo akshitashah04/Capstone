@@ -90,10 +90,21 @@ try {
 
   await mobile.goto(site);
   await mobile.getByRole('button', { name: 'ग्रामीण जीवन के उपन्यास' }).click();
-  await expect(mobile.locator('#results-model')).toContainText('E5 small · Semantic search');
   await expect(mobile.locator('#results-subtitle')).toContainText('Hindi', { timeout: 150_000 });
+  await expect(mobile.locator('#results-model')).toContainText('E5 small · Semantic search');
   await expect(mobile.locator('#results-list')).toContainText(/गोदान|प्रेमाश्रम/);
   console.log('Mobile WebKit found Hindi fiction for a natural-language Hindi search.');
+
+  await mobile.locator('#query').fill('मुगल बादशाह हुमायूँ और उसके परिवार को शाही परिवार की एक महिला की नज़र से समझने के लिए हिंदी में कौन-सी किताब पढ़ूँ?');
+  await mobile.getByRole('button', { name: 'Find books' }).click();
+  const memoir = mobile.locator('.book-card').filter({
+    has: mobile.getByRole('heading', { name: 'गुलबदन बेगम का हुमायूँनामा' }),
+  });
+  await expect(memoir).toBeVisible({ timeout: 150_000 });
+  await expect(memoir.getByRole('link', { name: 'Read PDF' })).toHaveAttribute('href',
+    /^https:\/\/archive\.org\/download\/in\.ernet\.dli\.2015\.292160\//);
+  console.log('Mobile WebKit found the new Hindi memoir and showed its PDF reading link.');
+
   if (process.env.VIOLET_TEST_GOOGLE_API === '1') {
     const live = await browser.newPage(devices['iPhone 13']);
     let providerUnavailable = false;
