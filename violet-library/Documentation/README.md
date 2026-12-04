@@ -5,6 +5,7 @@
 | [Data Preparation](Data-Preparation/design.md) | Architecture, implementation plan, field decisions, runbook, and this session's record |
 | [Search](Search/design.md) | Architecture, implementation plan, parallel-build recovery, runbook, and search-index session record |
 | [Model](Model/README.md) | Chosen multilingual model, input format, version, and limits |
+| [MCP](MCP/SEMANTIC_SEARCH_DESIGN.md) | Design for read-only ChatGPT semantic search with explicit model choice; not deployed yet |
 | [Evaluation](Evaluation/README.md) | Search-quality design, shared grading sheets, question collection, query-fit improvement report, cloud runbooks, and phase record |
 | [Handover](HANDOVER.md) | Current status and next actions for the team |
 
