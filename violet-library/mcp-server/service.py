@@ -40,6 +40,8 @@ def search_books(
         raise ValueError("limit must be an integer from 1 to 10")
     if isinstance(published_since, float) and published_since.is_integer():
         published_since = int(published_since)
+    if type(published_since) is int and published_since == 0:
+        published_since = None
     if published_since is not None and (
         type(published_since) is not int
         or not 1900 <= published_since <= datetime.now().year + 1
