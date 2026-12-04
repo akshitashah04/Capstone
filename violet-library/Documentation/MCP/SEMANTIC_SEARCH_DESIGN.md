@@ -8,7 +8,7 @@ Let a ChatGPT Pro user search Violet Library's own open-access catalog in a conv
 
 ## Scope
 
-The first release searches the Violet Library catalog only. A student must choose GTE Base, E5 Base, or E5 Small before a search runs, and may ask for English, Chinese, or Hindi books, direct full text, and a publication-year floor. The tool returns 10 ranked books by default and up to 15 when requested. Keyword search, hybrid search, Google Books, student login, profiles, feedback submission, and book full-text ingestion are outside this release.
+The first release searches the Violet Library catalog only. A student must choose GTE Base, E5 Base, or E5 Small before a search runs, and may ask for English, Chinese, or Hindi books, direct full text, and a publication-year floor. The tool returns 5 ranked books by default and up to 10 when requested, matching the website's current result limit. Keyword search, hybrid search, Google Books, student login, profiles, feedback submission, and book full-text ingestion are outside this release.
 
 In ChatGPT, model and filters are chosen in ordinary language, such as “Using E5 Base, find Hindi novels about village life.” If no model was named, ChatGPT should first ask the student to choose one. The MCP tool also exposes explicit parameters, and the server refuses to run a search without a model.
 
@@ -38,7 +38,7 @@ Student asks in ChatGPT, optionally naming model and filters
   -> pinned Violet Library manifest + catalog + matching vectors
   -> encode the question with the selected model and matching query rules
   -> apply catalog filters, cosine ranking, deduplication, and display rules
-  -> 10 ranked books (up to 15), each with summary, link, and relative score
+  -> 5 ranked books (up to 10), each with summary, link, and relative score
   -> ChatGPT presents the returned books and source links
 ```
 
@@ -55,7 +55,7 @@ The server-side ranking implementation must match the website's query interpreta
 - `language`: `auto` by default, `en`, `zh`, or `hi`; this filters book language, not the language of the question.
 - `full_text_only`: false by default.
 - `published_since`: optional valid year supported by the website.
-- `limit`: 10 by default; integer from 1 to 15.
+- `limit`: 5 by default; integer from 1 to 10.
 
 Once a model has been selected, return a structured payload with query, model, catalog revision, applied filters, result count, and an ordered results array. Each result has rank, stable book ID, title, authors, year, language, a short source-grounded description, reading URL, and the same displayed relative score used by the website. Scores must be described as relative search signals, never confidence percentages. Return a clear empty result when the catalog has no suitable match; never invent a book or substitute Google results.
 
