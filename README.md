@@ -16,6 +16,10 @@ The [Google Books integration](violet-library/Documentation/Google-Books/README.
 
 Owner release instructions are in the [Google Books handoff](violet-library/Documentation/Google-Books/HANDOFF.md), also available as a [PDF](violet-library/Documentation/Google-Books/HANDOFF.pdf).
 
+### ChatGPT semantic search connector
+
+A read-only [Violet Library MCP Space](https://huggingface.co/spaces/Tox1/violet-library-semantic-mcp) hosts the same three semantic search models for ChatGPT Pro. The endpoint is `https://tox1-violet-library-semantic-mcp.hf.space/gradio_api/mcp/`. A reader chooses E5 Base (suggested), E5 Small, or GTE Base before searching. It returns five books by default and up to ten with summaries, links, and relative relevance scores. The catalog and model files stay on remote GitHub Actions/Hugging Face infrastructure. See the [MCP deployment and peer setup guide](violet-library/Documentation/MCP/DEPLOYMENT.md).
+
 ## What works
 
 - Natural-language thematic search using **latent semantic analysis (LSA)**, a real corpus-trained NLP model with 96-dimensional embeddings.
