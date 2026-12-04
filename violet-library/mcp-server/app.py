@@ -103,7 +103,7 @@ app = gr.mount_gradio_app(app, demo, path="/", run_history=False)
 
 
 def run() -> None:
-    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "7860")))
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("APP_PORT", "7860")))
 
 
 if __name__ == "__main__":
