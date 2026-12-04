@@ -1,6 +1,6 @@
 # Semantic Search MCP Design
 
-**Status:** Design for review, 2026-12-04. No MCP service is deployed by this document.
+**Status:** Proposed design, 2026-12-04. No MCP service is deployed by this document.
 
 ## Goal
 
@@ -16,7 +16,7 @@ In ChatGPT, model and filters are chosen in ordinary language, such as “Using 
 
 The website at `/libraries/` runs semantic query encoding and ranking in a Web Worker in each visitor's browser. Its catalog manifest declares 1,884 base records plus 16,650 supplemental records. It loads precomputed book vectors for all three models from GitHub Pages assets. The existing feedback service never runs catalog search. GitHub Pages cannot answer remote MCP tool calls or execute these models. A remote process must therefore load the pinned catalog, vectors, and compatible query encoder.
 
-The website currently has a 60-second worker inactivity timer. A warmup can start model loading without a progress listener, so an active download can appear silent to a later search. Repair and regression-test that behavior before using the website as a parity reference.
+The website's model warmup progress and stage-specific timeout repair was merged in [PR #2](https://github.com/akshitashah04/Capstone/pull/2). The deployed release after that repair is the browser parity reference.
 
 ## Approaches considered
 
