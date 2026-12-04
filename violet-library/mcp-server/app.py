@@ -55,7 +55,7 @@ demo = gr.Interface(
         ),
         gr.Dropdown(choices=["auto", "en", "zh", "hi"], value="auto", label="Book language"),
         gr.Checkbox(value=False, label="Direct full-text access only"),
-        gr.Number(value=None, precision=0, label="Published since (optional)"),
+        gr.Number(value=0, precision=0, minimum=0, label="Published since (0 = any year)"),
         gr.Number(value=5, precision=0, minimum=1, maximum=10, label="Books to return"),
     ],
     outputs=gr.JSON(label="Ranked books"),
