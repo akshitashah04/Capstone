@@ -65,6 +65,10 @@ Validate all inputs and cap query length and result count. A missing or invalid 
 
 The account owner must create or authorize the Space and give its deployment workflow a narrowly scoped secret. The existing fine-grained dataset token may not grant write access to a new Space. ChatGPT Pro's custom MCP connection is read-only, which fits this tool.
 
+## Peer testing
+
+After deployment, share the public HTTPS MCP endpoint and a short test guide with teammates. Each tester adds the endpoint as a read-only custom MCP connection in their own ChatGPT Pro account, then tries an unspecified-model query, an explicit E5 Base query, and another model. A personal connection is not automatically installed for teammates. If a private Space or authenticated quota is used, each tester configures their own Hugging Face credential through the connection's authentication setting; no token belongs in the repository or chat. Record test results without storing private student questions. Free Space quota and cold-start delays can limit a group test.
+
 ## Verification and acceptance
 
 1. Verify the owner account is eligible for a free ZeroGPU Space and that ChatGPT Pro can discover the deployed tool over HTTPS.
