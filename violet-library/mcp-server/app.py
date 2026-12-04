@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gradio as gr
+import spaces
 
 from runtime import NodeSearchEngine
 from service import search_books as validated_search
@@ -8,6 +9,7 @@ from service import search_books as validated_search
 ENGINE = NodeSearchEngine()
 
 
+@spaces.GPU(duration=120)
 def search_books(
     query: str,
     model: str | None = None,
@@ -54,7 +56,7 @@ demo = gr.Interface(
         gr.Dropdown(choices=["auto", "en", "zh", "hi"], value="auto", label="Book language"),
         gr.Checkbox(value=False, label="Direct full-text access only"),
         gr.Number(value=None, precision=0, label="Published since (optional)"),
-        gr.Dropdown(choices=list(range(1, 11)), value=5, label="Books to return"),
+        gr.Number(value=5, precision=0, minimum=1, maximum=10, label="Books to return"),
     ],
     outputs=gr.JSON(label="Ranked books"),
     title="Violet Library semantic search",
