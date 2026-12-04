@@ -33,3 +33,9 @@ def test_space_backend_ignores_reserved_port(monkeypatch):
     monkeypatch.setattr(app.uvicorn, "run", lambda _, **kwargs: seen.update(kwargs))
     app.run()
     assert seen["port"] == 7860
+
+
+def test_gradio_ui_does_not_take_mcp_port():
+    from app import demo
+
+    assert demo.ssr_mode is False
