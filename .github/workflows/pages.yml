@@ -83,10 +83,24 @@ jobs:
         run: |
           set -eu
           demo="${PAGE_URL%/}/libraries"
-          curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 5 "$demo/?release=$GITHUB_SHA" -o violet-index.html
+          # The deployment can report success before the catalog reaches the public edge.
+          ready=false
+          for attempt in {1..24}; do
+            probe="release=$GITHUB_SHA&attempt=$attempt"
+            if curl --fail --silent --max-time 8 "$demo/data/manifest.json?$probe" -o violet-data.json &&
+               node -e 'const m=require("./violet-data.json"); if (m.catalog_sha256 !== process.env.CATALOG_SHA) process.exit(1)' &&
+               curl --fail --silent --max-time 8 "$demo/?$probe" -o violet-index.html; then
+              ready=true
+              break
+            fi
+            sleep 5
+          done
+          if [ "$ready" != true ]; then
+            echo "::error::The expected Violet Library catalog did not reach the public Pages endpoint."
+            exit 1
+          fi
           grep -F 'Find open-access books' violet-index.html
           grep -F 'For a required title or phrase, put it in quotation marks.' violet-index.html
-          curl --fail --silent --show-error --retry 3 --retry-all-errors "$demo/data/manifest.json?release=$GITHUB_SHA" -o violet-data.json
           grep -F 'Direct full text only' violet-index.html
           grep -F '<legend>Filter books</legend>' violet-index.html
           grep -F 'Edit filters' violet-index.html
@@ -106,4 +120,3 @@ jobs:
           curl --fail --silent --show-error --retry 3 --retry-all-errors "$demo/reading/chinese/24137.html" -o chinese-reader.html
           grep -F '<html lang="zh">' chinese-reader.html
           grep -F '東京夢華錄' chinese-reader.html
-          node -e 'const m=require("./violet-data.json"); if (!m.catalog_sha256 || m.catalog_sha256 !== process.env.CATALOG_SHA) process.exit(1)'
