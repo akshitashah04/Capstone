@@ -1,7 +1,14 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+import os
+
+from fastapi import FastAPI
 import gradio as gr
+from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 import spaces
+import uvicorn
 
 from runtime import NodeSearchEngine
 from service import search_books as validated_search
@@ -20,11 +27,10 @@ def search_books(
 ) -> dict:
     """Search Violet Library's 18,534-book catalog by meaning.
 
-    Choose a model first: e5-base (suggested), e5-small, or gte-base.
-    Say "default" to explicitly choose e5-base. If no model is chosen, this
-    tool returns model choices without searching. Language filters book
-    language, not query language: auto, en, zh, or hi. Returns five ranked
-    books by default and at most ten. Relative scores are not probabilities.
+    Ask the reader to choose e5-base (suggested), e5-small, or gte-base.
+    "default" explicitly selects e5-base. A missing model returns the choices
+    without searching. Book language can be auto, en, zh, or hi. Five books are
+    returned by default, at most ten. Scores are relative, not probabilities.
     """
     try:
         return validated_search(
@@ -45,6 +51,34 @@ def search_books(
         }
 
 
+mcp_server = FastMCP(
+    "Violet Library semantic search",
+    host="0.0.0.0",
+    streamable_http_path="/",
+    stateless_http=True,
+    json_response=True,
+)
+mcp_server.tool(
+    name="search_books",
+    title="Search Violet Library books",
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    ),
+)(search_books)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    async with mcp_server.session_manager.run():
+        yield
+
+
+app = FastAPI(lifespan=lifespan)
+app.mount("/mcp", mcp_server.streamable_http_app())
+
 demo = gr.Interface(
     fn=search_books,
     inputs=[
@@ -60,9 +94,17 @@ demo = gr.Interface(
     ],
     outputs=gr.JSON(label="Ranked books"),
     title="Violet Library semantic search",
-    description="Search by meaning across English, Chinese, and Hindi books. Select a model; E5 Base is suggested. Results and scores are drawn from the same catalog and search logic as the website.",
+    description="Search by meaning across English, Chinese, and Hindi books. Select a model; E5 Base is suggested. Results and scores use the same pinned catalog and search modules as the website.",
     api_name="search_books",
     flagging_mode="never",
     analytics_enabled=False,
 )
-demo.launch(mcp_server=True)
+app = gr.mount_gradio_app(app, demo, path="/", run_history=False)
+
+
+def run() -> None:
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "7860")))
+
+
+if __name__ == "__main__":
+    run()
