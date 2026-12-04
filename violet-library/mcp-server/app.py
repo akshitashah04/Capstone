@@ -99,7 +99,7 @@ demo = gr.Interface(
     flagging_mode="never",
     analytics_enabled=False,
 )
-app = gr.mount_gradio_app(app, demo, path="/", run_history=False)
+app = gr.mount_gradio_app(app, demo, path="/", run_history=False, ssr_mode=False)
 
 
 def run() -> None:
