@@ -93,16 +93,51 @@
     return null;
   }
 
-  function initialQuery() {
-    const initial = payload(window.openai && window.openai.toolOutput);
-    if (initial && typeof initial.query === "string") return initial.query;
-    const input = window.openai && window.openai.toolInput;
-    return input && typeof input.query === "string" ? input.query : "";
+  // MCP Apps requires initialization before the iframe can call server tools.
+  let connected = false;
+  let nextId = 1;
+  const pending = new Map();
+
+  function notify(method, params) {
+    window.parent.postMessage({ jsonrpc: "2.0", method: method, params: params || {} }, "*");
   }
-  query.value = initialQuery();
-  window.addEventListener("openai:set_globals", function () {
-    if (!query.dataset.edited) query.value = initialQuery();
-    syncButton();
+  function requestHost(method, params) {
+    const id = nextId++;
+    return new Promise(function (resolve, reject) {
+      const timer = setTimeout(function () {
+        pending.delete(id);
+        reject(new Error("The host did not answer in time."));
+      }, method === "tools/call" ? 90000 : 15000);
+      pending.set(id, { resolve: resolve, reject: reject, timer: timer });
+      window.parent.postMessage({ jsonrpc: "2.0", id: id, method: method, params: params }, "*");
+    });
+  }
+  function applyQuery(value) {
+    if (!query.dataset.edited && typeof value === "string") {
+      query.value = value;
+      syncButton();
+    }
+  }
+  window.addEventListener("message", function (event) {
+    if (event.source !== window.parent) return;
+    const message = event.data;
+    if (!message || message.jsonrpc !== "2.0") return;
+    if (message.id != null && pending.has(message.id)) {
+      const entry = pending.get(message.id);
+      pending.delete(message.id);
+      clearTimeout(entry.timer);
+      if (message.error) entry.reject(new Error(message.error.message || "Host request failed."));
+      else entry.resolve(message.result);
+      return;
+    }
+    if (message.method === "ui/notifications/tool-input") {
+      applyQuery(message.params && message.params.arguments && message.params.arguments.query);
+    } else if (message.method === "ui/notifications/tool-result") {
+      const result = payload(message.params);
+      if (result) applyQuery(result.query);
+    } else if (message.method === "ui/resource-teardown" && message.id != null) {
+      window.parent.postMessage({ jsonrpc: "2.0", id: message.id, result: {} }, "*");
+    }
   });
 
   function selectedModel() {
@@ -110,10 +145,32 @@
     return selected ? selected.value : null;
   }
   function syncButton() {
-    searchButton.disabled = busy || !query.value.trim() || !selectedModel();
+    searchButton.disabled = !connected || busy || !query.value.trim() || !selectedModel();
   }
   document.getElementById("model-options").addEventListener("change", syncButton);
   query.addEventListener("input", function () { query.dataset.edited = "true"; syncButton(); });
+
+  async function connect() {
+    status.textContent = "Connecting to Violet Library…";
+    try {
+      await requestHost("ui/initialize", {
+        appCapabilities: { availableDisplayModes: ["inline"] },
+        appInfo: { name: "Violet Library Search", version: "1.0.0" },
+        protocolVersion: "2026-01-26"
+      });
+      connected = true;
+      notify("ui/notifications/initialized");
+      status.textContent = "";
+      const initial = payload(window.openai && window.openai.toolOutput);
+      const input = window.openai && window.openai.toolInput;
+      applyQuery(initial && initial.query ? initial.query : input && input.query);
+      syncButton();
+    } catch (_) {
+      status.className = "error";
+      status.textContent = "The ChatGPT panel could not connect. Reopen this search and try again.";
+    }
+  }
+  connect();
 
   function addText(parent, tag, className, value) {
     const element = document.createElement(tag);
@@ -160,11 +217,7 @@
     const model = selectedModel();
     const request = query.value.trim();
     if (!model || !request || busy) return;
-    if (!window.openai || typeof window.openai.callTool !== "function") {
-      status.textContent = "ChatGPT's app connection is unavailable. Reopen this search and try again.";
-      status.className = "error";
-      return;
-    }
+    if (!connected) return;
     busy = true;
     syncButton();
     resultSection.hidden = true;
@@ -172,8 +225,9 @@
     status.className = "hint";
     const start = performance.now();
     try {
-      const response = payload(await window.openai.callTool("search_books", {
-        query: request, model: model, language: "auto", limit: 10
+      const response = payload(await requestHost("tools/call", {
+        name: "search_books",
+        arguments: { query: request, model: model, language: "auto", limit: 10 }
       }));
       const elapsed = ((performance.now() - start) / 1000).toFixed(1);
       if (!response) throw new Error("The search response could not be read.");
