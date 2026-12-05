@@ -10,8 +10,8 @@ pinned: false
 
 # Violet Library semantic MCP
 
-Read-only semantic book recommendations from the public Capstone catalog. Select E5 Base, E5 Small, or GTE Base. E5 Base is suggested but never silently selected. Data and model files are fetched on the remote Space, not on a team laptop.
+The public [Hugging Face Space](https://huggingface.co/spaces/Tox1/violet-library-semantic-mcp) offers a Gradio test page and a read-only MCP book search at `https://tox1-violet-library-semantic-mcp.hf.space/mcp/`.
 
-MCP endpoint: `https://tox1-violet-library-semantic-mcp.hf.space/gradio_api/mcp/`
+Search the pinned 18,534-book catalog by meaning. Choose E5 Base, E5 Small, or GTE Base; E5 Base is suggested, and an explicit “default” chooses it. Results include five books by default, up to ten, with source-based summaries, reading links, and relative scores. The tool has no profile storage or deliberate query logging. Catalog and model files are fetched only on the remote host.
 
-This service runs the same pinned TypeScript query encoder and ranking modules as the browser prototype. It returns five books by default, up to ten, with source-grounded summaries and relative relevance scores. It has no profile storage or query logging. Free Space cold starts and public resource limits apply.
+The endpoint is verified over HTTPS. ChatGPT account-side installation remains to be checked. Free ZeroGPU has small daily quotas and cold starts, so this public research prototype is not a high-volume service. See the [deployment and peer setup guide](../Documentation/MCP/DEPLOYMENT.md).
