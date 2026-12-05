@@ -94,7 +94,11 @@ mcp_server.tool(
         idempotentHint=True,
         openWorldHint=False,
     ),
-    meta={"ui": {"resourceUri": "ui://violet-library/search.html", "visibility": ["model"]}},
+    meta={
+        "ui": {"resourceUri": "ui://violet-library/search.html", "visibility": ["model"]},
+        "openai/outputTemplate": "ui://violet-library/search.html",
+        "openai/widgetAccessible": True,
+    },
 )(open_book_search)
 
 mcp_server.tool(
