@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Violet Library book search</title>
+  <style>
+    :root { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #292330; background: #fbf9fd; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; }
+    main { max-width: 760px; margin: auto; }
+    h1 { margin: 0 0 4px; color: #42145f; font-size: 1.25rem; }
+    h2 { margin: 0; font-size: 1.03rem; line-height: 1.3; }
+    p { margin: 0; }
+    .hint { color: #665d6e; font-size: .88rem; line-height: 1.45; }
+    label { display: block; font-weight: 650; margin: 18px 0 7px; }
+    textarea { width: 100%; min-height: 76px; resize: vertical; border: 1px solid #b9a8c8; border-radius: 9px; padding: 10px 12px; font: inherit; color: inherit; background: #fff; }
+    fieldset { border: 0; padding: 0; margin: 15px 0 0; }
+    legend { font-weight: 650; margin-bottom: 9px; }
+    .models { display: flex; flex-wrap: wrap; gap: 8px; }
+    .model { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #c7b5d3; border-radius: 999px; padding: 9px 12px; cursor: pointer; background: #fff; font-size: .92rem; }
+    .model:has(input:checked) { background: #e9dff0; border-color: #5d2584; color: #42145f; }
+    .model input { accent-color: #5d2584; margin: 0; }
+    .suggested { font-size: .75rem; color: #5d2584; font-weight: 700; }
+    button { border: 0; border-radius: 8px; padding: 10px 16px; background: #5d2584; color: #fff; font: inherit; font-weight: 650; cursor: pointer; margin-top: 16px; }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    button.secondary { color: #5d2584; background: #eee6f3; }
+    #status { margin: 12px 0; min-height: 1.25em; }
+    #status.error { color: #a1183f; }
+    .results-head { border-top: 1px solid #ded4e6; padding-top: 16px; margin-top: 16px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    #book-results { list-style: none; padding: 0; margin: 10px 0 0; }
+    .book { padding: 15px 0; border-bottom: 1px solid #e5dfea; }
+    .book-top { display: flex; justify-content: space-between; gap: 10px; }
+    .score { white-space: nowrap; color: #42145f; font-weight: 750; }
+    .meta { color: #665d6e; margin-top: 4px; font-size: .84rem; }
+    .summary { margin-top: 8px; line-height: 1.48; font-size: .91rem; }
+    a { display: inline-block; color: #5d2584; font-weight: 650; margin-top: 9px; text-underline-offset: 3px; }
+    @media (prefers-color-scheme: dark) { :root { color: #f4ecf8; background: #211927; } .hint,.meta { color: #c3b6ca; } textarea,.model { color: #f4ecf8; background: #302438; border-color: #766186; } .model:has(input:checked), button.secondary { color: #f4ecf8; background: #563368; } h1,.score,a { color: #d9aef3; } .suggested { color: #d9aef3; } .results-head,.book { border-color: #5f5167; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Violet Library</h1>
+  <p class="hint">Search 18,534 open-access book records by meaning. Choose a model before searching.</p>
+  <label for="query">Your book request</label>
+  <textarea id="query" maxlength="500" aria-describedby="query-help"></textarea>
+  <p class="hint" id="query-help">Edit the request if ChatGPT changed your wording.</p>
+  <fieldset>
+    <legend>Choose a semantic model</legend>
+    <div class="models" id="model-options">
+      <label class="model"><input type="radio" name="model" value="e5-base">E5 Base <span class="suggested">Suggested</span></label>
+      <label class="model"><input type="radio" name="model" value="e5-small">E5 Small</label>
+      <label class="model"><input type="radio" name="model" value="gte-base">GTE Base</label>
+    </div>
+  </fieldset>
+  <button id="search" type="button" disabled>Search books</button>
+  <p id="status" class="hint" role="status" aria-live="polite"></p>
+  <section id="result-section" hidden aria-label="Search results">
+    <div class="results-head">
+      <h2>Recommended books</h2>
+      <span class="hint" id="result-count"></span>
+    </div>
+    <p class="hint">Scores are relative to this search, not confidence percentages.</p>
+    <ol id="book-results"></ol>
+    <button id="more" class="secondary" type="button" hidden>More options</button>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  const query = document.getElementById("query");
+  const searchButton = document.getElementById("search");
+  const status = document.getElementById("status");
+  const resultSection = document.getElementById("result-section");
+  const resultCount = document.getElementById("result-count");
+  const list = document.getElementById("book-results");
+  const more = document.getElementById("more");
+  let currentResults = [];
+  let busy = false;
+
+  function payload(value) {
+    if (!value) return null;
+    if (value.structuredContent) return payload(value.structuredContent);
+    if (value.result && typeof value.result === "object") return payload(value.result);
+    if (value.status) return value;
+    if (Array.isArray(value.content)) {
+      const text = value.content.find(item => item.type === "text" && typeof item.text === "string");
+      if (text) {
+        try { return payload(JSON.parse(text.text)); } catch (_) { return null; }
+      }
+    }
+    return null;
+  }
+
+  function initialQuery() {
+    const initial = payload(window.openai && window.openai.toolOutput);
+    if (initial && typeof initial.query === "string") return initial.query;
+    const input = window.openai && window.openai.toolInput;
+    return input && typeof input.query === "string" ? input.query : "";
+  }
+  query.value = initialQuery();
+
+  function selectedModel() {
+    const selected = document.querySelector('input[name="model"]:checked');
+    return selected ? selected.value : null;
+  }
+  function syncButton() {
+    searchButton.disabled = busy || !query.value.trim() || !selectedModel();
+  }
+  document.getElementById("model-options").addEventListener("change", syncButton);
+  query.addEventListener("input", syncButton);
+
+  function addText(parent, tag, className, value) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = value == null ? "" : String(value);
+    parent.appendChild(element);
+    return element;
+  }
+
+  function renderBook(book) {
+    const item = document.createElement("li");
+    item.className = "book";
+    const top = addText(item, "div", "book-top", "");
+    addText(top, "h2", "", (book.rank == null ? "" : String(book.rank) + ". ") + (book.title || "Untitled book"));
+    addText(top, "span", "score", book.relative_score == null ? "—" : String(book.relative_score) + " / 100");
+    const authors = Array.isArray(book.authors) ? book.authors.join(", ") : (book.authors || "Author not listed");
+    const detail = [authors, book.year, book.language].filter(Boolean).join(" · ");
+    addText(item, "p", "meta", detail);
+    addText(item, "p", "summary", book.summary || "No catalog summary is available.");
+    if (typeof book.url === "string") {
+      try {
+        const url = new URL(book.url);
+        if (url.protocol === "https:") {
+          const link = addText(item, "a", "", "Open book ↗");
+          link.href = url.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+      } catch (_) { /* An invalid catalog URL is not shown. */ }
+    }
+    return item;
+  }
+
+  function render(visible) {
+    list.replaceChildren(...currentResults.slice(0, visible).map(renderBook));
+    resultCount.textContent = currentResults.length + " found";
+    more.hidden = visible >= currentResults.length;
+    resultSection.hidden = false;
+  }
+  more.addEventListener("click", function () { render(10); });
+
+  searchButton.addEventListener("click", async function () {
+    const model = selectedModel();
+    const request = query.value.trim();
+    if (!model || !request || busy) return;
+    if (!window.openai || typeof window.openai.callTool !== "function") {
+      status.textContent = "ChatGPT's app connection is unavailable. Reopen this search and try again.";
+      status.className = "error";
+      return;
+    }
+    busy = true;
+    syncButton();
+    resultSection.hidden = true;
+    status.textContent = "Searching books…";
+    status.className = "hint";
+    const start = performance.now();
+    try {
+      const response = payload(await window.openai.callTool("search_books", {
+        query: request, model: model, language: "auto", limit: 10
+      }));
+      const elapsed = ((performance.now() - start) / 1000).toFixed(1);
+      if (!response) throw new Error("The search response could not be read.");
+      if (response.status === "results" || response.status === "empty") {
+        currentResults = Array.isArray(response.results) ? response.results : [];
+        render(5);
+        status.textContent = currentResults.length
+          ? "Search completed in " + elapsed + " seconds."
+          : "No suitable book was found. Try broader wording or another model.";
+      } else {
+        currentResults = [];
+        status.className = "error";
+        status.textContent = response.message || "Search could not finish. Please try again.";
+      }
+    } catch (_) {
+      currentResults = [];
+      status.className = "error";
+      status.textContent = "Search could not finish. Please try again.";
+    } finally {
+      busy = false;
+      syncButton();
+    }
+  });
+  syncButton();
+})();
+</script>
+</body>
+</html>
