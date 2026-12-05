@@ -45,7 +45,8 @@ def test_widget_contains_model_controls_and_ranked_results():
     html = search_widget_html()
     assert 'id="model-options"' in html
     assert 'id="book-results"' in html
-    assert 'callTool("search_books"' in html
+    assert 'requestHost("tools/call"' in html
+    assert 'name: "search_books"' in html
     assert "results.map" in html
     assert "results.sort" not in html
     assert '"ui/initialize"' in html
