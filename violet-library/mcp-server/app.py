@@ -95,8 +95,8 @@ mcp_server.tool(
         openWorldHint=False,
     ),
     meta={
-        "ui": {"resourceUri": "ui://violet-library/search.html", "visibility": ["model"]},
-        "openai/outputTemplate": "ui://violet-library/search.html",
+        "ui": {"resourceUri": "ui://violet-library/search-v2.html", "visibility": ["model"]},
+        "openai/outputTemplate": "ui://violet-library/search-v2.html",
         "openai/widgetAccessible": True,
     },
 )(open_book_search)
@@ -114,7 +114,7 @@ mcp_server.tool(
 )(search_books)
 
 
-@mcp_server.resource("ui://violet-library/search.html", mime_type="text/html;profile=mcp-app")
+@mcp_server.resource("ui://violet-library/search-v2.html", mime_type="text/html;profile=mcp-app")
 def search_panel() -> str:
     """Interactive model picker and server-ranked result list."""
     return search_widget_html()
