@@ -1,73 +1,50 @@
-# Semantic Search MCP Implementation Plan
+# Semantic Search MCP implementation record
 
-> Implementation checklist for the read-only Violet Library MCP release. Work runs in GitHub Actions and a remote Hugging Face Space; no book or model files are stored on a team laptop.
+## Objective
 
-**Goal:** Make the current semantic catalog searchable from ChatGPT Pro with an explicit choice of E5 Base, E5 Small, or GTE Base, and ranked results that match the website.
+Let a reader ask ChatGPT for Violet Library books using the existing semantic search, choose among E5 Base, E5 Small, and GTE Base, and receive five ranked books by default with summaries, links, and relative scores. No book catalog or model files are installed on a team laptop.
 
-**Architecture:** A Gradio MCP endpoint on a free eligible ZeroGPU Space accepts a validated query. A remote encoder creates the query vector; the existing Violet Library ranking rules and pinned precomputed book vectors produce the results. The Space returns structured records and no visitor data is persisted.
+## Design decisions and reasons
 
-**Tech stack:** Python 3.10/3.12, Gradio with MCP, PyTorch/Transformers on ZeroGPU, Node 22 for the existing TypeScript ranking modules, GitHub Actions, Hugging Face Hub.
+| Decision | Reason |
+| --- | --- |
+| Pin the frontend at `436bbff91d0c9b8f138ae4193ddf695491501319` | Catalog, vector files, model revisions, and ranking rules must agree. |
+| Run the website's TypeScript search modules in a remote Node process | Avoid a second, drifting implementation of query interpretation and ranking. |
+| Verify catalog/vector sizes and SHA-256 hashes before search | Reject incomplete or mismatched remote assets. |
+| Use an explicit model choice, with E5 Base suggested | Preserve reader control while giving a sensible starting point. |
+| Use a separate FastMCP endpoint next to the Gradio test page | Gradio's generated MCP tool omitted a read-only annotation; ChatGPT Pro supports read/fetch connections. |
+| Mark the MCP tool read-only, non-destructive, and closed-catalog | Accurately describe what the tool does to MCP clients. |
+| Use the official Gutenberg landing page for Gutenberg records without a bundled reader | Some inherited metadata pointed to an unrelated mirror domain. |
+| Use free Hugging Face ZeroGPU | The eligible account could create this compute Space without a payment method. Its daily quota is a prototype constraint. |
 
-## Global constraints
+## Files and roles
 
-- Catalog source: pinned Capstone manifest, 1,884 base plus 16,650 supplemental records; reject a mismatched checksum.
-- Semantic catalog search only; no Google Books, keyword, or hybrid mode in this release.
-- Model choice must be explicit. If omitted, return the three choices with E5 Base first; an explicit “default” means E5 Base.
-- Five results by default, at most ten; relative scores are not confidence percentages.
-- No book data, vectors, model files, or raw query logs on a team laptop.
-- The public demo must use only free hosting; stop before release if eligibility or quota makes the selected host unworkable.
-- Do not expose a credential in Git, chat, logs, or the client response.
+| Path | Purpose |
+| --- | --- |
+| `mcp-server/service.py` | Validate query, model, language, year, access, and result limit; return model choices or structured results. |
+| `mcp-server/runtime.py` | Fetch the pinned frontend only on the remote host, install its locked Node dependencies, and serialize model requests. |
+| `mcp-server/engine.mjs` | Load checked catalog/vector files, call the website's semantic modules, prepare summaries and trusted reading links. |
+| `mcp-server/app.py` | Serve the public read-only MCP tool and Gradio test page on one ASGI app. |
+| `mcp-server/tests/` | Contract checks for model selection, validation, MCP metadata, and ZeroGPU startup settings. |
+| `.github/workflows/semantic-mcp-check.yml` | Run contract checks and real searches with all three models on temporary GitHub runners. |
+| `Documentation/MCP/DEPLOYMENT.md` | Current URL, account connection guide, live checks, free-host limits, operations, rollback. |
 
-## Task 1 — Validate the host before deployment
+## Work completed
 
-- [ ] Sign in to the intended Hugging Face account and verify that it can create a free ZeroGPU Gradio Space.
-- [ ] Create a public Space named for Violet Library semantic search with ZeroGPU hardware. Record its permanent `/gradio_api/mcp/` URL.
-- [ ] Confirm that a small read-only Gradio MCP tool can be discovered from ChatGPT Pro before spending model-compute time.
-- [ ] Record account eligibility, selected hardware, and the observed unauthenticated/authenticated quota in `Documentation/MCP/DEPLOYMENT.md`.
+1. Created objective-named branch `build-semantic-search-mcp` in `akshitashah04/Capstone`.
+2. Built a remote search worker using the 18,534-book pinned catalog, prepared vectors, and website search modules.
+3. Added model-choice, input-validation, error, and result contracts. Missing model returns choices without ranking.
+4. Added GitHub Actions contract and three-model smoke checks. Final code check: [run 47450878152](https://github.com/akshitashah04/Capstone/actions/runs/47450878152), both jobs passed.
+5. Created public Space `Tox1/violet-library-semantic-mcp` and pinned release code `f62eac0603435b30e4da7bf261364a4667fbca45`. Space commit `edd3629a542b9896baaa71c4c6e14b62ba2047fe` was observed Running.
+6. Tested the public `/mcp/` endpoint. Tool metadata declares read-only search, missing-model call returned choices, and a live E5 Base query returned five ranked books.
+7. Replaced inherited mirror URLs for Gutenberg records with official Gutenberg pages while retaining the project's bundled reading pages.
 
-**Gate:** A public HTTPS MCP endpoint is discoverable; otherwise choose a different free host before proceeding.
+## Verification still required
 
-## Task 2 — Implement and test the tool contract
+- Connect the public endpoint in the user's ChatGPT Pro account and make an actual ChatGPT tool call. The MCP protocol and search have been tested over HTTPS, but account-side installation has not.
+- Have at least one peer connect in their own supported account. Anonymous ZeroGPU quota may block repeated calls.
+- Compare a larger fixed query set in the browser and MCP endpoint before claiming exact score or order parity across environments.
+- Evaluate recommendation quality with student and librarian judgments. The release reuses the current ranker; it does not cure weak matches.
+- Decide on a more reliable host or OAuth path if the project needs sustained peer traffic. The free ZeroGPU quota is too small for production use.
 
-**Files:** `violet-library/mcp-server/app.py`, `service.py`, `tests/test_contract.py`.
-
-- [ ] Write failing tests for missing-model selection, explicit `default` mapping to `e5-base`, invalid model and language, empty/long query, invalid year, result-limit bounds, and no logging of query text.
-- [ ] Add input validation and structured `model_selection_required`, `results`, `empty`, and `retryable_error` responses.
-- [ ] Expose a single read-only `search_books` tool with query, model, language, direct-full-text, publication-year, and limit inputs.
-- [ ] Run `python -m pytest violet-library/mcp-server/tests/test_contract.py` in GitHub Actions.
-
-**Gate:** The tool never searches without an explicit model and never returns more than ten results.
-
-## Task 3 — Reuse website ranking on the remote host
-
-**Files:** `violet-library/mcp-server/rank.mjs`, `catalog.py`, `encoder.py`, `tests/test_parity.py`.
-
-- [ ] Fetch only the pinned catalog, manifest, and vector files on the remote Space or GitHub runner; verify byte counts and SHA-256 values before loading.
-- [ ] Use the repository's existing `query-intent.ts`, `semantic-query.ts`, `search.ts`, `languages.ts`, and `book-access.ts` ranking/format rules through a remote Node adapter, rather than duplicating them by hand.
-- [ ] Produce query embeddings on the remote GPU with the exact pinned model revisions, query prefixes, pooling, and normalization documented in `model-config.ts`.
-- [ ] Run at least ten fixed queries per model across English, Chinese, Hindi, direct full text, and no-match cases. Compare the ranked book IDs to the current browser/Node reference and require displayed scores within 0.1 points.
-- [ ] Investigate every parity failure before releasing the endpoint. Keep the test vectors and expected IDs in Git; do not store full books on a laptop.
-
-**Gate:** All three models pass the parity test at the same catalog revision.
-
-## Task 4 — Package, deploy, and operate
-
-**Files:** `violet-library/mcp-server/README.md`, `requirements.txt`, `space/README.md`, `.github/workflows/semantic-mcp.yml`, `Documentation/MCP/DEPLOYMENT.md`.
-
-- [ ] Pin Python, Gradio, Transformers, PyTorch, Node, and model revisions. Keep the Space source small; fetch model and catalog assets on the remote host.
-- [ ] Add remote tests, production packaging, and a health/revision check to GitHub Actions.
-- [ ] Add a new GitHub Actions secret scoped to the Space, `HF_MCP_TOKEN`, with write access only to that Space. The earlier dataset-scoped token must not be broadened.
-- [ ] Deploy from the tested commit, check `/gradio_api/mcp/schema`, then call `search_books` over HTTPS with a real E5 Base query.
-- [ ] Document cold start, quota exhaustion, retry behavior, monitoring, and rollback to the previous Space revision.
-
-**Gate:** The public endpoint returns actual catalog books and stable source links.
-
-## Task 5 — Connect and test in ChatGPT
-
-- [ ] Add the Space HTTPS MCP URL as a read-only custom MCP connection in ChatGPT Pro.
-- [ ] Ask for books without naming a model; verify ChatGPT asks the student to choose and does not silently search.
-- [ ] Test an explicit E5 Base query, E5 Small query, GTE Base query, language filter, and “show more” request.
-- [ ] Share the endpoint and test guide with peers; each tester connects it in their own supported account.
-- [ ] Update `violet-library/README.md`, `Documentation/README.md`, and the MCP handover with the live URL, catalog revision, test results, and limits.
-
-**Done when:** The user can search in ChatGPT and see the same ranked books, summaries, links, and relative scores as the Violet Library site, without storing the corpus on their laptop.
+The current [deployment runbook](DEPLOYMENT.md) is the source of truth for connection and rollback.
