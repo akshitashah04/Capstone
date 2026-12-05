@@ -18,7 +18,7 @@ Owner release instructions are in the [Google Books handoff](violet-library/Docu
 
 ### ChatGPT semantic search connector
 
-A read-only [Violet Library MCP Space](https://huggingface.co/spaces/Tox1/violet-library-semantic-mcp) hosts the same three semantic search models for ChatGPT Pro. The endpoint is `https://tox1-violet-library-semantic-mcp.hf.space/gradio_api/mcp/`. A reader chooses E5 Base (suggested), E5 Small, or GTE Base before searching. It returns five books by default and up to ten with summaries, links, and relative relevance scores. The catalog and model files stay on remote GitHub Actions/Hugging Face infrastructure. See the [MCP deployment and peer setup guide](violet-library/Documentation/MCP/DEPLOYMENT.md).
+The public [Violet Library MCP Space](https://huggingface.co/spaces/Tox1/violet-library-semantic-mcp) exposes an explicitly read-only semantic search tool at `https://tox1-violet-library-semantic-mcp.hf.space/mcp/`. It uses the pinned 18,534-book catalog and offers E5 Base (suggested), E5 Small, and GTE Base. A reader chooses a model before searching; the result has five books by default or up to ten with summaries, reading links, and relative scores. Book and model files run remotely. The endpoint passed live MCP protocol and search checks, but ChatGPT Pro account-side installation and peer use remain to be tested. Free ZeroGPU quota can stop repeated anonymous searches. See the [deployment and peer setup guide](violet-library/Documentation/MCP/DEPLOYMENT.md).
 
 ## What works
 
