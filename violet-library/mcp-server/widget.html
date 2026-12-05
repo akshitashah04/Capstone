@@ -144,7 +144,8 @@
   }
 
   function render(visible) {
-    list.replaceChildren(...currentResults.slice(0, visible).map(renderBook));
+    const results = currentResults.slice(0, visible);
+    list.replaceChildren(...results.map(renderBook));
     resultCount.textContent = currentResults.length + " found";
     more.hidden = visible >= currentResults.length;
     resultSection.hidden = false;
