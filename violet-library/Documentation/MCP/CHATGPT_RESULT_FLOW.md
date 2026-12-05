@@ -31,3 +31,7 @@ Two lighter options were considered: stronger tool prose and a stricter optional
 - E5 Base, E5 Small, and GTE Base remain selectable.
 - The live Free-account test works after refreshing the plugin; the Pro-account test follows separately.
 - GitHub Actions tests and the remote Space rebuild pass.
+
+## MCP Apps initialization and live test
+
+The first deployed panel opened but stayed blank in ChatGPT Free. Its console reported `MCP app initialization timed out`. The UI had used ChatGPT's older `window.openai.callTool` alias without performing the required MCP Apps iframe handshake. The corrected panel sends `ui/initialize`, waits for the host reply, sends `ui/notifications/initialized`, receives the tool input notification, and calls the app-only search through `tools/call`. The search button remains disabled until initialization finishes and a model is chosen. A contract test guards the handshake messages. The browser test must still confirm rendering and search after deployment.
