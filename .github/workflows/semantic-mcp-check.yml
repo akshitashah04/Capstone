@@ -1,7 +1,7 @@
 name: Verify semantic MCP branch
 on:
   push:
-    branches: [main, fix-chatgpt-panel-handshake]
+    branches: [main, fix-chatgpt-widget-resource-version]
   workflow_dispatch:
 permissions:
   contents: read
