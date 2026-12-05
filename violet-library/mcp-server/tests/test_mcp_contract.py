@@ -48,6 +48,10 @@ def test_widget_contains_model_controls_and_ranked_results():
     assert 'callTool("search_books"' in html
     assert "results.map" in html
     assert "results.sort" not in html
+    assert '"ui/initialize"' in html
+    assert '"ui/notifications/initialized"' in html
+    assert '"ui/notifications/tool-input"' in html
+    assert '"tools/call"' in html
 
 
 def test_space_backend_ignores_reserved_port(monkeypatch):
