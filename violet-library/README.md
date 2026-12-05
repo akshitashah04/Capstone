@@ -38,7 +38,7 @@ E5 Base is the default semantic model on desktop; smaller mobile devices use E5 
 
 ## ChatGPT semantic search connection
 
-The [public Violet Library MCP Space](https://huggingface.co/spaces/Tox1/violet-library-semantic-mcp) exposes read-only semantic catalog search for ChatGPT Pro at `https://tox1-violet-library-semantic-mcp.hf.space/gradio_api/mcp/`. It searches the same 18,534-book catalog with E5 Base, E5 Small, or GTE Base, and returns five ranked books by default or up to ten. A student must name a model; E5 Base is suggested and “use the default” selects it. Scores are relative relevance signals, not confidence percentages. The Space runs the website's pinned TypeScript search modules remotely. [Deployment, connection, and rollback steps](Documentation/MCP/DEPLOYMENT.md) explain the free-host limits and tests.
+The [public Violet Library MCP Space](https://huggingface.co/spaces/Tox1/violet-library-semantic-mcp) exposes a read-only search endpoint at `https://tox1-violet-library-semantic-mcp.hf.space/mcp/`. It uses the pinned 18,534-book catalog with E5 Base, E5 Small, or GTE Base and returns five books by default or up to ten. A student must choose a model; E5 Base is suggested and “use the default” selects it. Scores are relative relevance signals, not confidence percentages. The same website search modules run remotely, with official Gutenberg links for inherited Gutenberg records. Live protocol and search calls passed, but installation inside a ChatGPT Pro account is still unverified. Free ZeroGPU limits can interrupt repeated peer tests. See [deployment, connection, and rollback steps](Documentation/MCP/DEPLOYMENT.md).
 
 ## Semantic relevance audit
 
