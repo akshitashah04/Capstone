@@ -1,0 +1,67 @@
+name: Verify semantic MCP branch
+on:
+  push:
+    branches: [build-semantic-search-mcp]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest "gradio[mcp]>=5.32,<7" "mcp>=1.26,<2" spaces
+      - run: PYTHONPATH=violet-library/mcp-server python -m pytest violet-library/mcp-server/tests -q
+      - run: python -m py_compile violet-library/mcp-server/{app,runtime,service}.py
+  engine-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: violet-library/frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: violet-library/frontend
+      - name: Exercise all three remote semantic models
+        env:
+          PYTHONPATH: violet-library/mcp-server
+        run: |
+          timeout 600 python - <<'PY'
+          from runtime import NodeSearchEngine
+
+          engine = NodeSearchEngine()
+          for model in ("e5-base", "e5-small", "gte-base"):
+              results = engine.search(
+                  query="books about urban history",
+                  model=model,
+                  language="en",
+                  full_text_only=False,
+                  published_since=None,
+                  limit=5,
+              )
+              assert len(results) == 5, (model, results)
+              assert all(row["url"].startswith("https://") for row in results)
+              assert all(0 <= row["relative_score"] <= 100 for row in results)
+              assert [row["rank"] for row in results] == list(range(1, 6))
+              print(model, [(row["title"], row["relative_score"]) for row in results])
+          books = engine.search(
+              query="books on New York City history",
+              model="e5-base",
+              language="en",
+              full_text_only=False,
+              published_since=None,
+              limit=5,
+          )
+          assert any(row["book_id"].startswith("gutenberg-") for row in books)
+          assert all(
+              row["url"].startswith("https://www.gutenberg.org/ebooks/")
+              or row["url"].startswith("https://akshitashah04.github.io/Capstone/libraries/reading/")
+              for row in books if row["book_id"].startswith("gutenberg-")
+          )
+          PY
