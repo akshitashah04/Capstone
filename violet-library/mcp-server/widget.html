@@ -100,6 +100,10 @@
     return input && typeof input.query === "string" ? input.query : "";
   }
   query.value = initialQuery();
+  window.addEventListener("openai:set_globals", function () {
+    if (!query.dataset.edited) query.value = initialQuery();
+    syncButton();
+  });
 
   function selectedModel() {
     const selected = document.querySelector('input[name="model"]:checked');
@@ -109,7 +113,7 @@
     searchButton.disabled = busy || !query.value.trim() || !selectedModel();
   }
   document.getElementById("model-options").addEventListener("change", syncButton);
-  query.addEventListener("input", syncButton);
+  query.addEventListener("input", function () { query.dataset.edited = "true"; syncButton(); });
 
   function addText(parent, tag, className, value) {
     const element = document.createElement(tag);
