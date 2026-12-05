@@ -17,7 +17,7 @@ def test_chatgpt_tools_separate_picker_from_search():
         assert tool.annotations.destructiveHint is False
         assert tool.annotations.openWorldHint is False
 
-    assert picker.meta["ui"]["resourceUri"] == "ui://violet-library/search.html"
+    assert picker.meta["ui"]["resourceUri"] == "ui://violet-library/search-v2.html"
     assert picker.meta["ui"]["visibility"] == ["model"]
     assert search.meta["ui"]["visibility"] == ["app"]
     assert picker.parameters["required"] == ["query"]
