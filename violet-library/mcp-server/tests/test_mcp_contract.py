@@ -1,27 +1,53 @@
-"""The ChatGPT endpoint must advertise a truly read-only search tool."""
+"""The ChatGPT connector must show a model picker before any search."""
 
 from mcp.types import ToolAnnotations
 
 
-def test_chatgpt_tool_is_read_only():
+def test_chatgpt_tools_separate_picker_from_search():
     from app import mcp_server
 
-    tools = mcp_server._tool_manager.list_tools()
-    assert len(tools) == 1
-    tool = tools[0]
-    assert tool.name == "search_books"
-    assert isinstance(tool.annotations, ToolAnnotations)
-    assert tool.annotations.readOnlyHint is True
-    assert tool.annotations.destructiveHint is False
-    assert tool.annotations.openWorldHint is False
+    tools = {tool.name: tool for tool in mcp_server._tool_manager.list_tools()}
+    assert set(tools) == {"open_book_search", "search_books"}
+
+    picker = tools["open_book_search"]
+    search = tools["search_books"]
+    for tool in (picker, search):
+        assert isinstance(tool.annotations, ToolAnnotations)
+        assert tool.annotations.readOnlyHint is True
+        assert tool.annotations.destructiveHint is False
+        assert tool.annotations.openWorldHint is False
+
+    assert picker.meta["ui"]["resourceUri"] == "ui://violet-library/search.html"
+    assert picker.meta["ui"]["visibility"] == ["model"]
+    assert search.meta["ui"]["visibility"] == ["app"]
+    assert picker.parameters["required"] == ["query"]
 
 
-def test_chatgpt_model_choice_is_optional():
-    from app import mcp_server
+def test_picker_returns_choices_without_running_search(monkeypatch):
+    import app
 
-    tool = mcp_server._tool_manager.list_tools()[0]
-    assert "query" in tool.parameters["required"]
-    assert "model" not in tool.parameters["required"]
+    def unexpected_search(**kwargs):
+        raise AssertionError("The picker must not run a model")
+
+    monkeypatch.setattr(app.ENGINE, "search", unexpected_search)
+    result = app.open_book_search("books about New York City history")
+    assert result["status"] == "choose_model"
+    assert result["query"] == "books about New York City history"
+    assert [choice["key"] for choice in result["choices"]] == [
+        "e5-base", "e5-small", "gte-base"
+    ]
+    assert result["choices"][0]["recommended"] is True
+
+
+def test_widget_contains_model_controls_and_ranked_results():
+    from app import search_widget_html
+
+    html = search_widget_html()
+    assert 'id="model-options"' in html
+    assert 'id="book-results"' in html
+    assert 'callTool("search_books"' in html
+    assert "results.map" in html
+    assert "results.sort" not in html
 
 
 def test_space_backend_ignores_reserved_port(monkeypatch):

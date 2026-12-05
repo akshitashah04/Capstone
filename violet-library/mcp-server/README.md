@@ -10,8 +10,15 @@ pinned: false
 
 # Violet Library semantic MCP
 
-The public [Hugging Face Space](https://huggingface.co/spaces/Tox1/violet-library-semantic-mcp) offers a Gradio test page and a read-only MCP book search at `https://tox1-violet-library-semantic-mcp.hf.space/mcp/`.
+The public [Hugging Face Space](https://huggingface.co/spaces/Tox1/violet-library-semantic-mcp) offers a Gradio test page and a read-only MCP endpoint at `https://tox1-violet-library-semantic-mcp.hf.space/mcp/`.
 
-Search the pinned 18,534-book catalog by meaning. Choose E5 Base, E5 Small, or GTE Base; E5 Base is suggested, and an explicit “default” chooses it. Results include five books by default, up to ten, with source-based summaries, reading links, and relative scores. The tool has no profile storage or deliberate query logging. Catalog and model files are fetched only on the remote host.
+## Reader flow in ChatGPT
 
-The endpoint is verified over HTTPS. ChatGPT account-side installation remains to be checked. Free ZeroGPU has small daily quotas and cold starts, so this public research prototype is not a high-volume service. See the [deployment and peer setup guide](../Documentation/MCP/DEPLOYMENT.md).
+1. Mention the connected Violet Library app and write a natural-language book request, such as “I study business and want a gentle introduction to AI.”
+2. The `open_book_search` tool opens a small panel. It does not run a search. Check or edit the displayed query, then choose E5 Base, E5 Small, or GTE Base. E5 Base is suggested but not preselected.
+3. Press **Search books**. The panel calls the app-only `search_books` tool against the pinned 18,534-book catalog. It shows five books in server rank order, with their source summaries, links, and relative scores. **More options** reveals up to five more from the same response.
+4. The panel reports the time spent on its search call. ChatGPT's time to open the panel and free-host queue or cold-start delays can add to the total time.
+
+The model-visible picker and app-only search split prevents ChatGPT from silently choosing a model or rewriting the displayed ranking. Search remains read-only. The catalog and model files are fetched only on the remote host, not on team laptops. No profile storage or deliberate raw-query logging is included. Scores are relative relevance signals, not confidence percentages.
+
+This is a free research prototype. ZeroGPU has small shared quotas and cold starts, so repeated searches may be delayed or temporarily unavailable. See the [deployment guide](../Documentation/MCP/DEPLOYMENT.md), [result-flow design](../Documentation/MCP/CHATGPT_RESULT_FLOW.md), and [OpenAI's MCP UI guide](https://developers.openai.com/plugins/build/chatgpt-ui).

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 import os
+from pathlib import Path
 
 from fastapi import FastAPI
 import gradio as gr
@@ -11,7 +12,7 @@ import spaces
 import uvicorn
 
 from runtime import NodeSearchEngine
-from service import search_books as validated_search
+from service import MODEL_CHOICES, search_books as validated_search
 
 ENGINE = NodeSearchEngine()
 
@@ -51,16 +52,59 @@ def search_books(
         }
 
 
+def open_book_search(query: str) -> dict:
+    """Open a book-search panel so the reader can choose a semantic model.
+
+    Pass the reader's request as written. This tool does not search books.
+    The panel asks the reader to select E5 Base, E5 Small, or GTE Base.
+    """
+    if not isinstance(query, str) or not query.strip() or len(query) > 500:
+        return {"status": "invalid_request", "message": "Enter a book request of 1 to 500 characters."}
+    return {
+        "status": "choose_model",
+        "query": query.strip(),
+        "choices": list(MODEL_CHOICES),
+    }
+
+
+def search_widget_html() -> str:
+    """Load the small, dependency-free ChatGPT search panel."""
+    return Path(__file__).with_name("widget.html").read_text(encoding="utf-8")
+
+
 mcp_server = FastMCP(
     "Violet Library semantic search",
     host="0.0.0.0",
     streamable_http_path="/",
     stateless_http=True,
     json_response=True,
+    instructions=(
+        "When a reader asks for Violet Library books, call open_book_search with "
+        "their natural-language request. The panel asks them to choose E5 Base, "
+        "E5 Small, or GTE Base before it searches. Do not choose a model for them, "
+        "and do not rewrite or reorder the panel's ranked results."
+    ),
 )
+mcp_server.tool(
+    name="open_book_search",
+    title="Open Violet Library model picker",
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    ),
+    meta={
+        "ui": {"resourceUri": "ui://violet-library/search.html", "visibility": ["model"]},
+        "openai/outputTemplate": "ui://violet-library/search.html",
+        "openai/widgetAccessible": True,
+    },
+)(open_book_search)
+
 mcp_server.tool(
     name="search_books",
     title="Search Violet Library books",
+    meta={"ui": {"visibility": ["app"]}},
     annotations=ToolAnnotations(
         readOnlyHint=True,
         destructiveHint=False,
@@ -68,6 +112,12 @@ mcp_server.tool(
         openWorldHint=False,
     ),
 )(search_books)
+
+
+@mcp_server.resource("ui://violet-library/search.html", mime_type="text/html;profile=mcp-app")
+def search_panel() -> str:
+    """Interactive model picker and server-ranked result list."""
+    return search_widget_html()
 
 
 @asynccontextmanager
