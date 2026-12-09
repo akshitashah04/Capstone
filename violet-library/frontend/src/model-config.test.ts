@@ -7,7 +7,12 @@ describe('model selection', () => {
     expect(selectSearchModel(null, false)).toBe('e5-base');
   });
 
-  it('keeps the compact model on mobile devices', () => {
-    expect(selectSearchModel('e5-base', true)).toBe('e5-small');
+  it('defaults to E5 Small on mobile when no valid model is requested', () => {
+    expect(selectSearchModel(null, true)).toBe('e5-small');
+    expect(selectSearchModel('unsupported-model', true)).toBe('e5-small');
+  });
+
+  it.each(['e5-small', 'e5-base', 'gte-base'])('honors %s on mobile', (model) => {
+    expect(selectSearchModel(model, true)).toBe(model);
   });
 });

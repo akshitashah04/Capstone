@@ -588,7 +588,9 @@ async function search(): Promise<void> {
       return;
     }
     const downloadInterrupted = /network error|failed to fetch/i.test(message);
-    const retry = compactSearch ? 'Tap Find books to retry.' : 'Try again or choose another model.';
+    const retry = compactSearch && model !== COMPACT_MODEL
+      ? 'Tap Find books to retry, or choose E5 Small for a smaller download.'
+      : 'Try again or choose another model.';
     const guidance = downloadInterrupted
       ? `A download was interrupted. Check your connection. ${retry}`
       : `Search could not finish. ${message} ${retry}`;
@@ -709,8 +711,9 @@ modelSelect.value = params.get('model') === 'google-books'
   ? 'google-books' : selectSearchModel(params.get('model'), compactSearch);
 if (compactSearch) {
   for (const option of Array.from(modelSelect.options)) {
-    if (option.value === COMPACT_MODEL) option.textContent = 'E5 Small (mobile semantic search)';
-    else if (option.value !== 'google-books') option.disabled = true;
+    if (option.value === COMPACT_MODEL) option.textContent = 'E5 Small (recommended for phones)';
+    if (option.value === 'e5-base') option.textContent = `E5 Base (about ${MODELS['e5-base'].downloadMb} MB on first use)`;
+    if (option.value === 'gte-base') option.textContent = `GTE Base (about ${MODELS['gte-base'].downloadMb} MB on first use)`;
   }
 }
 const initialQuery = params.get('q');
