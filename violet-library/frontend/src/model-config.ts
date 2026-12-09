@@ -22,8 +22,8 @@ export function needsCompactModel(device: Pick<Navigator, 'userAgent' | 'platfor
 }
 
 export function selectSearchModel(requested: string | null, compact: boolean): ModelKey {
-  if (compact) return COMPACT_MODEL;
-  return requested && Object.hasOwn(MODELS, requested) ? requested as ModelKey : DEFAULT_MODEL;
+  if (requested && Object.hasOwn(MODELS, requested)) return requested as ModelKey;
+  return compact ? COMPACT_MODEL : DEFAULT_MODEL;
 }
 
 export const MODELS: Record<ModelKey, BrowserModel> = {
